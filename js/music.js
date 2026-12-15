@@ -311,13 +311,13 @@ const Music = (() => {
           if (b === 2) add(at(bar0 + i, 2), t => { stab(t, n, 0.6); brass(t, bs - 12, B * 0.9, 0.6, 0.7); });
         }
         if (i % 2 === 1) add(at(bar0 + i, 2), t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
-        // Dissonante Fläche unter der Melodie: Grundton, Quinte, kleine None, übermäßige Quarte;
-        // erst der Schlusstakt der Strophe löst sich in reines Dur auf
+        // Fläche unter der Melodie: Grundton, Quinte, None und übermäßige Quarte – in der ersten Strophe
+        // die große None (schwebend), in der zweiten die kleine (reibend); der Schlusstakt löst in Dur auf
         const root = ch[0][2] + tr, last = i === HB_CH.length - 1;
-        const pad = last ? [root, root + 7, root + 12, root + 16] : [root, root + 7, root + 13, root + 18];
+        const pad = last ? [root, root + 7, root + 12, root + 16] : [root, root + 7, root + (full ? 13 : 14), root + 18];
         add(at(bar0 + i), t => {
-          strings(t, pad, BAR, full ? 3.0 : 2.6, { att: 0.25, rel: 0.5, cut: 1800, trem: full && !last });
-          if (full && !last) brass(t, root + 13, BAR - 0.1, 1.0, 0.7, { swell: true, from: 0 });
+          strings(t, pad, BAR, full ? 1.9 : 1.7, { att: 0.25, rel: 0.5, cut: 1800, trem: full && !last });
+          if (full && !last) brass(t, root + 13, BAR - 0.1, 0.55, 0.6, { swell: true, from: 0 });
         });
       });
     }
