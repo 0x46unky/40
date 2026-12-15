@@ -50,16 +50,17 @@ Client-Passwort (oder verschlüsselte Seite à la StatiCrypt) wäre die schwäch
 „Schon gesehen“ merkt sich die Seite im Browser (`localStorage`), die Antwort selbst liegt in Supabase –
 so klappt es auch auf einem anderen Gerät mit demselben Link.
 
-## Die Demo (Entwurf, ~70 s, Synthwave 120 BPM)
-| Zeit | Szene |
-|---|---|
-| 0–8 s | Sternenflug, „DU BIST EINGELADEN“ in Pixelschrift, Gastname |
-| 8–20 s | Plasma + Kupferbalken, Sinus-Scroller mit der Einladung |
-| 20–35 s | Zeitreise: Jahreszahlen des Geburtsjahrs bis 2026 rauschen als Drahtgitter vorbei |
-| 35–55 s | Flug über Neon-Raster zu einer riesigen, sich drehenden 3D-„40“ (extrudiert, Gouraud/Flat-Shading) |
-| 55–70 s | Party: Feuerwerk, Laser, Konfetti, Leuchtreklame mit Datum → Übergang zur Antwortkarte |
+## Die Demo (umgesetzt, etwa 72 s, Zeitplan in `Music.T`)
+| Zeit | Szene | Musik |
+|---|---|---|
+| 0–9 s | Sternenhimmel, blaue Einleitungszeile | zarte Streicher, Harfe; dissonanter Aufbau |
+| 9–17 s | Gelb umrandete „40“ erscheint bildfüllend und schrumpft in die Tiefe | Fanfare mit Gong, Rückungen As/B-Dur |
+| 13–55 s | Lauftext in Perspektive (Episode XL) | „Happy Birthday“ als Marsch im Bläsersatz, dann Flöte |
+| 55–59 s | Kamera schwenkt nach unten zum Verstärker | geheimnisvoll, Tremolo, Harfe |
+| 59–68 s | Gitarren-Raumschiff (Retro-3D) fliegt ein und schießt | düsteres Ostinato, Laser |
+| 68–72 s | Explosion mit Druckwelle, Schiff fliegt davon | Schlussakkord D-Dur |
 
-Szenen und Texte stimmen wir noch ab; Musik als eigene Melodie (kein bekanntes Stück nachgebaut).
+Texte der Demo (Einleitung, Episode, Überschrift, Lauftext) stehen in der Datenbank, nicht im Repo.
 
 ## Datenbank (Supabase, `supabase/schema.sql`, Präfix `b40_`)
 ```
@@ -104,10 +105,26 @@ README.md, CHANGELOG.md (Versionen vN, Git-Tags vN)
 6. Test auf Handy und PC (Ton, Hochformat, Vollbild, langsames Netz, ungültiger Link).
 7. Echte Daten eintragen, Gästeliste anlegen, Links erzeugen und verschicken.
 
-## Offene Fragen an dich
-- Persönliche Links pro Gast/Haushalt einverstanden – oder lieber ein gemeinsamer Code?
-- Datum, Uhrzeit, Ort, Adresse, Antwortfrist, weitere Infos (Essen, Dresscode, Übernachtung …)?
-- Dein Name/Spitzname für die Demo, Geburtsjahr (1986?) für die Zeitreise-Szene?
-- Personenanzahl und Nachrichtenfeld abfragen?
-- Ist das Repo `40` privat? (Es ist öffentlich nicht zu finden.) GitHub Pages aus einem privaten Repo
-  braucht GitHub Pro – sonst Repo öffentlich machen; das ist unbedenklich, weil keine privaten Daten im Repo liegen.
+## Offen vor dem Verschicken
+- Namen und Personenzahl für „Gast 01“–„Gast 50“ eintragen (Zuordnung folgt).
+- Infos für den Infos-Knopf: Uhrzeit, Adresse, Kartenlink, Antwortfrist, weitere Hinweise.
+- Test-Antworten bei „Gast 01“ und „Gast 02“ zurücksetzen (Links wurden zum Testen verwendet).
+- Admin-Übersicht bauen (Schritt 5), Test auf echten Handys (Schritt 6).
+
+## Offene Ideen
+**Demo**
+- Nach der Explosion kurz „SAVE THE DATE“ mit dem Datum einblenden, bevor die Antwortkarte kommt.
+- Kalenderblatt mit dem Datum, das im Lauftext oder als Abspann aufblitzt.
+- Mini-Szene, z. B. Raumschiffe mit den Initialen der Gäste.
+- Demo als Video speichern (wie bei Berater, MediaRecorder).
+
+**Gitarren-Raumschiff**
+- Knalligere Farben: Schlagbrett wirkt grau statt cremeweiß, von der Sunburst-Einlage ist nur ein Rand zu sehen.
+- Andere Lackierung, weitere Teile wie Positionslichter oder Saiten als Antennen.
+
+**Musik**
+- Echte Instrumentenaufnahmen statt Synthese für den Bläsersatz (bräuchte Audiodateien).
+
+**Erledigt bzw. verworfen**
+- Fanfare verlängern: nicht nötig, sie bleibt so.
+- Dissonante Flächen unter dem Marsch: ausprobiert, ganz entfernt (v7).
