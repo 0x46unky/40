@@ -9,6 +9,7 @@ Jeder Gast (oder Haushalt) bekommt einen eigenen Link: `https://0x46unky.github.
 Die Seite schickt den Schlüssel an Supabase. Nur mit einem gültigen Schlüssel kommen Name, Datum, Ort und die
 bisherige Antwort zurück. **Im Repository stehen keine persönlichen Daten**, nur Code, Demo und Platzhalter.
 Der Teil hinter `#` geht nicht an GitHub, die Seite merkt sich den Schlüssel im Browser.
+Auch die Texte der Demo (Ort, Datum) stehen in der Datenbank (`b40_event`: `intro`, `episode`, `crawl_title`, `crawl`).
 
 ## Einrichten
 1. `supabase/schema.sql` im Supabase-Dashboard unter „SQL Editor“ ausführen.
@@ -19,7 +20,7 @@ Der Teil hinter `#` geht nicht an GitHub, die Seite merkt sich den Schlüssel im
 ## Lokal starten
 In diesem Ordner `python -m http.server 8000` und öffnen:
 - http://localhost:8000/?mock#k=test – Testdaten ohne Server (Gast mit 2 Personen; `#k=solo` für 1 Person)
-- http://localhost:8000/?mock&still=8#k=test – Standbild der Demo bei Sekunde 8
+- http://localhost:8000/?mock&still=30#k=test – Standbild der Demo bei Sekunde 30
 - Erneut die Demo statt direkt der Antwort: im Browser `localStorage` leeren (`b40.seen.*`).
 
 ## Dateien
@@ -29,7 +30,8 @@ In diesem Ordner `python -m http.server 8000` und öffnen:
 | `js/config.js` | Supabase-Projekt und öffentlicher Schlüssel |
 | `js/api.js` | RPC-Aufrufe, Testmodus `?mock` |
 | `js/app.js` | Ablauf, Antwort, Infos, Kalendereintrag |
-| `js/demo.js` | Demo (vorerst Platzhalter) |
+| `js/demo.js` | Demo: Sterne, die 40, Lauftext, Verstärker, Gitarren-Raumschiff, Explosion |
+| `js/music.js` | Soundtrack (WebAudio) und Zeitplan der Demo (`Music.T`) |
 | `supabase/schema.sql` | Tabellen, Funktionen, Rechte |
 | `supabase/setup.example.sql` | Vorlage für Eckdaten und Gäste |
 

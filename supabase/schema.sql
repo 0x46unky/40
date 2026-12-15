@@ -24,6 +24,12 @@ create table if not exists public.b40_event (
   info        text not null default '',          -- weitere Infos, mehrzeilig (Essen, Übernachtung …)
   contact     text not null default '',          -- Kontakt für Rückfragen (optional)
   rsvp_until  date,                              -- Antwort bis (optional)
+  -- Texte der Demo (persönlich, daher nicht im Repository). Platzhalter: {dir} → dir/euch, {dich} → dich/euch,
+  -- {du} → du/ihr, {name} → Name des Gastes. Absätze mit Leerzeile trennen.
+  intro       text not null default '',          -- blaue Zeile vor der Fanfare
+  episode     text not null default '',          -- z. B. „Episode XL“
+  crawl_title text not null default '',          -- Überschrift des Lauftexts
+  crawl       text not null default '',          -- Lauftext
   admin_key   text not null default translate(rtrim(encode(decode(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'hex'), 'base64'), '='), '+/', '-_')
 );
 insert into public.b40_event (id) values (1) on conflict (id) do nothing;
@@ -68,7 +74,8 @@ as $$
   select jsonb_build_object(
     'title', title, 'host', host, 'starts_at', starts_at, 'ends_at', ends_at,
     'place', place, 'address', address, 'map_url', map_url, 'info', info,
-    'contact', contact, 'rsvp_until', rsvp_until)
+    'contact', contact, 'rsvp_until', rsvp_until,
+    'intro', intro, 'episode', episode, 'crawl_title', crawl_title, 'crawl', crawl)
   from public.b40_event where id = 1;
 $$;
 

@@ -97,9 +97,9 @@ README.md, CHANGELOG.md (Versionen vN, Git-Tags vN)
 
 ## Schritte
 1. ✅ Repo `40` verbinden, Grundgerüst, Farbschema (v1). GitHub Pages einschalten.
-2. ✅ `schema.sql` geschrieben (v1) → ⬜ im Supabase-SQL-Editor ausführen (durch dich), Testgast anlegen.
+2. ✅ `schema.sql` eingespielt, 50 Platzhalter-Gäste „Gast 01“–„Gast 50“ (Namen und Personenzahl folgen).
 3. ✅ Ablauf und Dialoge mit Platzhalter-Demo (v1): Schlüssel → Antwortkarte → Infos → speichern/ändern.
-4. Demo aus Berater ableiten: Szenen, Texte, 3D-„40“, Musik; Platzhalter für Name/Datum zur Laufzeit.
+4. ✅ Demo im Stil eines Weltraum-Film-Intros mit eigenem Orchester-Soundtrack (v2); Texte aus der Datenbank.
 5. Admin-Übersicht.
 6. Test auf Handy und PC (Ton, Hochformat, Vollbild, langsames Netz, ungültiger Link).
 7. Echte Daten eintragen, Gästeliste anlegen, Links erzeugen und verschicken.

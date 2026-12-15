@@ -13,13 +13,20 @@ update public.b40_event set
   map_url    = 'https://www.openstreetmap.org/…',      -- oder Google-Maps-Link, leer lassen geht auch
   info       = E'Für Essen und Getränke ist gesorgt.\nGeschenke: …',
   contact    = 'Telefon oder Mail für Rückfragen',
-  rsvp_until = '2026-12-31'
+  rsvp_until = '2026-12-31',
+  -- Demo-Texte; Platzhalter {dir} {dich} {du} {name}, Absätze mit Leerzeile
+  intro       = 'Vor langer Zeit, an einem gar nicht so fernen Ort …',
+  episode     = 'Episode XL',
+  crawl_title = 'Das Erwachen der Vierzig',
+  crawl       = E'Erster Absatz mit {dir} …\n\nZweiter Absatz.'
 where id = 1;
 
 -- ---------- Gäste ----------
 -- Jeder Aufruf gibt den persönlichen Link zurück. Zahl = höchstens so viele Personen dürfen zusagen.
 select public.b40_add_guest('Anna & Tom', 2);
 select public.b40_add_guest('Markus', 1);
+-- Gast umbenennen / Personenzahl ändern (der Link bleibt gleich):
+--   update public.b40_guests set name = 'Anna & Tom', max_people = 2 where name = 'Gast 01';
 
 -- ---------- Nützliches ----------
 -- Alle Links:                 select * from public.b40_links;

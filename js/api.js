@@ -32,6 +32,11 @@ const Api = (() => {
     place: 'Testort', address: 'Musterstraße 1\n12345 Musterstadt',
     map_url: 'https://www.openstreetmap.org/', info: 'Nur Testdaten.\nFür Essen und Getränke ist gesorgt.',
     contact: '0123 456789', rsvp_until: '2027-02-15',
+    intro: 'Vor langer Zeit, in einem gar nicht so fernen Testdorf …', episode: 'Episode XL',
+    crawl_title: 'Das Erwachen der Vierzig',
+    crawl: '… wurde ein Kind geboren, das nun seinen vierzigsten Geburtstag mit {dir} feiern möchte. Das hier sind nur Testdaten.\n\n' +
+      'Um Mitternacht wird die Rebellion der Dreißiger zerschlagen sein, und die Garde 40 übernimmt die Macht.\n\n' +
+      'Es bedarf der vereinten Stärke der Gemeinschaft, um das Altern niederzuringen.\n\nMöget ihr zahlreich erscheinen!\n\nMöge die Party mit {dir} sein.',
   };
   const MOCK_GUESTS = { test: { name: 'Anna & Tom', max_people: 2 }, solo: { name: 'Markus', max_people: 1 } };
   const wait = ms => new Promise(r => setTimeout(r, ms));

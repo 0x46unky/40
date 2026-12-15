@@ -80,7 +80,22 @@
   }
 
   // ---------- Demo ----------
-  const demoData = () => ({ name: invite.name, host: invite.event.host, when: whenLine(invite.event), plural: plural() });
+  // Texte der Demo kommen aus der Datenbank; Platzhalter {dir} {dich} {du} {name} je nach Gast
+  const DEMO_DEFAULT = {
+    intro: 'Vor langer Zeit, an einem gar nicht so fernen Ort …',
+    episode: 'Episode XL', crawl_title: 'Das Erwachen der Vierzig',
+    crawl: '… wurde ein Kind geboren, das nun seinen vierzigsten Geburtstag mit {dir} feiern möchte.\n\nMöge die Party mit {dir} sein.',
+  };
+  function personal(text) {
+    const pl = plural();
+    const words = { dir: pl ? 'euch' : 'dir', dich: pl ? 'euch' : 'dich', du: pl ? 'ihr' : 'du', name: invite.name };
+    return String(text || '').replace(/\{(dir|dich|du|name)\}/g, (_, w) => words[w]);
+  }
+  function demoData() {
+    const ev = invite.event, has = !!ev.crawl;
+    const pick = f => personal(has ? ev[f] : DEMO_DEFAULT[f]);
+    return { intro: pick('intro'), episode: pick('episode'), crawlTitle: pick('crawl_title'), crawl: pick('crawl') };
+  }
 
   function play() {
     show('stage');
