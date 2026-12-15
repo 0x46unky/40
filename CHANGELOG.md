@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v3** | Dramatischere Fanfare: dissonanter Cluster (Tritonus, kleine Sekunden) schwillt vor dem Einsatz an, Wirbel und Blech-Glissando hinauf, Einsatz mit reibender kleiner None und Gong, tiefes Blech und Pauken stoßen die Triole mit, Rückungen nach As- und B-Dur, Übergang über G7 mit kleiner None | Lauftext: Datum „In der Nacht vom 06. auf den 07.02.2027“ |
 | **v2** | Die Demo (etwa 72 s): Sternenhimmel mit zarten Streichern und blauer Einleitungszeile, Fanfare, die 40 fliegt ein, Lauftext in Perspektive (Episode XL) zu „Happy Birthday“ als Bläsermarsch, Kameraschwenk zum Verstärker, Gitarren-Raumschiff schießt ihn ab, Explosion. Orchester-Soundtrack mit WebAudio (eigene Komposition, keine Audiodateien). Demo-Texte kommen aus der Datenbank, Platzhalter {dir} {dich} {du} {name} je nach Gast | `b40_event`: Spalten `intro`, `episode`, `crawl_title`, `crawl` – eingespielt, dazu 50 Platzhalter-Gäste „Gast 01“ bis „Gast 50“ |
 | **v1** | Grundgerüst: persönliche Links (`#k=…`), Einladung aus Supabase laden, beim ersten Aufruf Startdialog und Demo (vorerst Platzhalter ohne Musik), danach Antwort (komme / weiß noch nicht / kann nicht, Name, Personen, Nachricht), jederzeit änderbar. „Video nochmal“, Infos mit Datum, Zeit, Ort, Karte, Kalendereintrag (.ics). Testmodus `?mock` | `supabase/schema.sql` (Grundlage) |
 

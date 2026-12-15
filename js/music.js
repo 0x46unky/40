@@ -1,5 +1,5 @@
 // Orchester-Soundtrack der Demo, komplett mit WebAudio erzeugt (keine Audiodateien).
-// Eigene Komposition: zarte Streicher → Fanfare → „Happy Birthday“ (gemeinfrei) als heroischer Marsch
+// Eigene Komposition: zarte Streicher → dissonanter Aufbau und Fanfare mit Rückungen → „Happy Birthday“ (gemeinfrei) als heroischer Marsch
 // in C und D → ruhiger Teil → düsteres Ostinato beim Raumschiff → Explosion und Schlussakkord.
 // 100 BPM im 3/4-Takt: ein Takt = 1,8 s. Music.T enthält die Zeitpunkte, an denen sich die Bilder ausrichten.
 const Music = (() => {
@@ -101,23 +101,46 @@ const Music = (() => {
   /** kurzer Streicherakkord (Begleitung „hm-ta-ta“) */
   const stab = (t, notes, v = 0.6) => strings(t, notes, 0.18, v, { att: 0.02, rel: 0.25, cut: 2600 });
 
-  /** Blechbläser: Sägezahn mit sich öffnendem Filter und leichtem Ansatz von unten */
-  function brass(t, m, dur, v = 1, bright = 1) {
+  /** Blechbläser: Sägezahn mit sich öffnendem Filter und leichtem Ansatz von unten.
+   *  o.from: Glissando aus so vielen Halbtönen (über o.glide s), o.swell: anschwellen über die ganze Dauer */
+  function brass(t, m, dur, v = 1, bright = 1, o = {}) {
     const end = t + dur + 0.25;
     const lp = filt('lowpass', 300, 1.4);
-    lp.frequency.setValueAtTime(350, t);
-    lp.frequency.linearRampToValueAtTime(2600 * bright, t + 0.07);
-    lp.frequency.linearRampToValueAtTime(1500 * bright, t + 0.35);
     const g = ac.createGain();
-    env(g, t, 0.03, dur, 0.16, 0.1 * v);
+    if (o.swell) {
+      lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(2800 * bright, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.1 * v, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 0.08);
+    } else {
+      lp.frequency.setValueAtTime(350, t);
+      lp.frequency.linearRampToValueAtTime(2600 * bright, t + 0.07);
+      lp.frequency.linearRampToValueAtTime(1500 * bright, t + 0.35);
+      env(g, t, 0.03, dur, 0.16, 0.1 * v);
+    }
+    const from = (o.from ?? -0.35) * 100, glide = o.glide ?? 0.06;
     for (const det of [-6, 6]) {
       const s = osc('sawtooth', m, t, end, det);
-      s.detune.setValueAtTime(det - 35, t); s.detune.linearRampToValueAtTime(det, t + 0.06);
+      s.detune.setValueAtTime(det + from, t); s.detune.linearRampToValueAtTime(det, t + glide);
       s.connect(lp);
     }
     const sq = osc('square', m - 12, t, end); const sg = gn(0.35); sq.connect(sg); sg.connect(lp);
+    sq.detune.setValueAtTime(from, t); sq.detune.linearRampToValueAtTime(0, t + glide);
     lp.connect(g);
     out(g, 0.9, 0.35);
+  }
+  /** Gong: unharmonische Teiltöne mit langem Nachklang */
+  function gong(t, v = 1) {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * v, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 5);
+    for (const [r, a] of [[1, 1], [1.47, 0.7], [2.09, 0.55], [2.56, 0.45], [3.18, 0.35], [4.21, 0.25]]) {
+      const s = ac.createOscillator(); s.type = 'sine'; s.frequency.value = 62 * r;
+      s.frequency.setValueAtTime(62 * r * 1.01, t); s.frequency.linearRampToValueAtTime(62 * r, t + 1.5);
+      s.start(t); s.stop(t + 5.1);
+      const sg = gn(0.12 * a); s.connect(sg); sg.connect(g);
+    }
+    const n = noiseSrc(t, 4), bp = filt('bandpass', 500, 1.5), ng = ac.createGain();
+    ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.25, t + 0.5); ng.gain.exponentialRampToValueAtTime(0.001, t + 4);
+    n.connect(bp); bp.connect(ng); ng.connect(g);
+    out(g, 0.8, 0.7);
   }
   const brassChord = (t, notes, dur, v = 0.6, bright = 0.9) => notes.forEach(n => brass(t, n, dur, v, bright));
 
@@ -224,7 +247,13 @@ const Music = (() => {
     // --- Takte 0–4: Sternenhimmel, zarte Streicher und Harfe ---
     add(at(0), t => strings(t, [45, 57, 60, 64, 71], 2 * BAR + 0.2, 1.5, { att: 2.4, cut: 1300 }));
     add(at(2), t => strings(t, [41, 57, 60, 64, 69], 2 * BAR + 0.2, 1.6, { att: 1.0, cut: 1500 }));
-    add(at(4), t => strings(t, [43, 55, 59, 62, 67], BAR, 1.6, { cut: 2200, swell: true, rel: 0.2 }));
+    // Takt 4: dissonanter Cluster schwillt an (G, Cis = Tritonus, As und Des als kleine Sekunden), Wirbel, Glissando hinauf
+    add(at(4), t => {
+      strings(t, [43, 49, 55, 56, 61, 62, 68], BAR, 1.5, { cut: 2600, swell: true, rel: 0.1 });
+      for (const m of [43, 44, 49]) brass(t, m, BAR - 0.05, 0.9, 0.9, { swell: true, from: 0 });
+      snareRoll(t + BAR * 0.4, BAR * 0.6, 0.05, 0.7);
+    });
+    add(at(5) - 0.32, t => { brass(t, 72, 0.3, 0.9, 1.2, { from: -19, glide: 0.28 }); brass(t, 60, 0.3, 0.7, 1, { from: -19, glide: 0.28 }); });
     const ARP = [[69, 72, 76, 83], [69, 72, 76, 81], [69, 72, 77, 81], [65, 69, 72, 76]];
     for (let bar = 1; bar < 4; bar++) for (let b = 0; b < 3; b++) {
       const notes = ARP[bar]; add(at(bar, b), t => harp(t, notes[(b + bar) % notes.length] + 12, 1));
@@ -233,18 +262,34 @@ const Music = (() => {
     add(at(4), t => swell(t, BAR));
 
     // --- Takte 5–6: Fanfare, die 40 fliegt ein ---
+    // Einsatz: C-Dur mit reibender kleiner None (Des gegen C, Cis gegen C), die sich nach einer Triole auflöst
     add(at(5), t => {
-      brassChord(t, [48, 55, 60, 64, 67], B * 1.2, 0.7, 1);
+      brassChord(t, [48, 55, 60, 64, 67], B * 1.2, 0.75, 1.1);
+      brass(t, 73, B / 3, 1, 1.2); brass(t, 61, B / 3, 0.8, 1);
       strings(t, [36, 48, 60, 64, 67, 72, 76], 2 * BAR, 0.9, { att: 0.05, cut: 3200 });
-      timp(t, 36, 1.2); crash(t, 1.2);
+      timp(t, 36, 1.3); crash(t, 1.3); gong(t, 1);
     });
     const FAN = [[0, 72, 1], [1, 67, 1 / 3], [1.333, 72, 1 / 3], [1.667, 76, 1 / 3], [2, 79, 1.5], [3.5, 77, 0.5], [4, 76, 1]];
-    for (const [b, m, d] of FAN) add(at(5, b), t => { brass(t, m, d * B, 1.1, 1.1); brass(t, m - 12, d * B, 0.6); });
-    add(at(5, 2), t => brassChord(t, [55, 60, 64], 1.5 * B, 0.45));
-    add(at(6, 0.5), t => brassChord(t, [53, 59, 62], 1.5 * B, 0.45));
-    add(at(5, 2), t => timp(t, 43, 0.8));
-    add(at(6), t => { timp(t, 43, 0.9); strings(t, [43, 55, 59, 62, 65], BAR, 0.6, { att: 0.05 }); });
-    add(at(6, 1), t => timp(t, 36, 0.7));
+    for (const [b, m, d] of FAN) add(at(5, b), t => {
+      const o = m === 79 ? { from: -5, glide: 0.12 } : {};
+      brass(t, m, d * B, 1.1, 1.1, o); brass(t, m - 12, d * B, 0.6, 1, o);
+    });
+    // tiefes Blech und Pauken stoßen die Triole mit
+    [[1, 36], [1.333, 43], [1.667, 36]].forEach(([b, m]) => add(at(5, b), t => { brassChord(t, [m, m + 7], B / 3, 0.8, 0.8); timp(t, m, 0.8); }));
+    // Rückungen: As-Dur unter dem langen G (große Septime), dann B-Dur (E darüber = Tritonus)
+    add(at(5, 2), t => {
+      brassChord(t, [56, 60, 63], 1.5 * B, 0.55); brass(t, 44, 1.5 * B, 0.8, 0.8);
+      strings(t, [44, 56, 60, 63, 68], 1.5 * B, 0.8, { att: 0.04 }); timp(t, 44, 1); crash(t, 0.6);
+    });
+    add(at(6), t => {
+      brassChord(t, [58, 62, 65], 2 * B, 0.55); brass(t, 46, 2 * B, 0.8, 0.8);
+      strings(t, [46, 58, 62, 65, 70], 2 * B, 0.8, { att: 0.04 }); timp(t, 46, 1);
+    });
+    // G7 mit kleiner None als Spannung vor dem Marsch
+    add(at(6, 2), t => {
+      brassChord(t, [55, 59, 62, 65, 68], B * 0.95, 0.5, 1); brass(t, 43, B * 0.95, 0.8, 0.8);
+      timpRoll(t, 43, B * 0.9, 0.3, 0.9);
+    });
 
     // --- Takte 7–14: Marsch in C; 15–16 Überleitung; 17–24 in D, voller ---
     function verse(bar0, tr, full) {
