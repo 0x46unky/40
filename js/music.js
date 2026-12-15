@@ -1,5 +1,5 @@
 // Orchester-Soundtrack der Demo, komplett mit WebAudio erzeugt (keine Audiodateien).
-// Eigene Komposition: zarte Streicher → dissonanter Aufbau und Fanfare mit Rückungen → „Happy Birthday“ (gemeinfrei) als heroischer Marsch
+// Eigene Komposition: zarte Streicher → dissonanter Aufbau und Fanfare mit Rückungen → „Happy Birthday“ (gemeinfrei) als Marsch im Bläsersatz
 // in C und D → ruhiger Teil → düsteres Ostinato beim Raumschiff → Explosion und Schlussakkord.
 // 100 BPM im 3/4-Takt: ein Takt = 1,8 s. Music.T enthält die Zeitpunkte, an denen sich die Bilder ausrichten.
 const Music = (() => {
@@ -144,6 +144,35 @@ const Music = (() => {
   }
   const brassChord = (t, notes, dur, v = 0.6, bright = 0.9) => notes.forEach(n => brass(t, n, dur, v, bright));
 
+  /** Blechbläser-Stimme mit eigener Klangfarbe; kleine Ungenauigkeiten in Einsatz und Stimmung wie bei Musikern.
+   *  c: peak/sus (Filter beim Anblasen/danach), att, det (Schwebung), vib (Vibrato in Cent), wet (Hall), sq (Unteroktave) */
+  function wind(t, m, dur, v, c) {
+    t += (Math.random() - 0.5) * 0.012;
+    const end = t + dur + 0.3, cents = (Math.random() - 0.5) * 8;
+    const lp = filt('lowpass', c.peak * 0.2, c.q ?? 1.2);
+    lp.frequency.setValueAtTime(c.peak * 0.18, t);
+    lp.frequency.linearRampToValueAtTime(c.peak, t + c.att + 0.04);
+    lp.frequency.linearRampToValueAtTime(c.sus, t + c.att + 0.3);
+    const g = ac.createGain();
+    env(g, t, c.att, dur, 0.12, 0.1 * v);
+    const vib = ac.createOscillator(); vib.frequency.value = 5.3;
+    const vg = ac.createGain();
+    vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(dur > 0.5 ? c.vib : 0, t + Math.min(dur, 0.6));
+    vib.connect(vg); vib.start(t); vib.stop(end);
+    for (const det of [-c.det, c.det]) {
+      const o = osc('sawtooth', m, t, end, det + cents);
+      o.detune.setValueAtTime(det + cents - 25, t); o.detune.linearRampToValueAtTime(det + cents, t + 0.05);
+      vg.connect(o.detune); o.connect(lp);
+    }
+    if (c.sq) { const o = osc(c.sqType || 'square', m - 12, t, end, cents); const sg = gn(c.sq); o.connect(sg); sg.connect(lp); }
+    lp.connect(g);
+    out(g, 0.85, c.wet);
+  }
+  const trumpet = (t, m, d, v = 1) => wind(t, m, d, v, { peak: 3600, sus: 2300, att: 0.025, det: 4, vib: 9, wet: 0.3, sq: 0.15 });
+  const horn = (t, m, d, v = 1) => wind(t, m, d, v, { peak: 1300, sus: 900, att: 0.06, det: 7, vib: 5, wet: 0.55, sq: 0.5, sqType: 'triangle', q: 0.8 });
+  const trombone = (t, m, d, v = 1) => wind(t, m, d, v, { peak: 2000, sus: 1200, att: 0.04, det: 5, vib: 6, wet: 0.4, sq: 0.35 });
+  const tuba = (t, m, d, v = 1) => wind(t, m, d, v, { peak: 600, sus: 380, att: 0.035, det: 3, vib: 0, wet: 0.25, sq: 0.8, q: 0.9 });
+
   /** Pauke */
   function timp(t, m, v = 1) {
     while (m > 50) m -= 12;
@@ -239,6 +268,21 @@ const Music = (() => {
     [[0, [60, 64, 67, 70], 48]], [[0, [60, 65, 69], 41]], [[0, [60, 64, 67], 43], [2, [59, 62, 65, 67], 43]],
     [[0, [60, 64, 67, 72], 48]],
   ];
+  // Akkord an einer Stelle der Strophe (Schläge ab Strophenbeginn); der Auftakt davor steht auf G-Dur
+  function chordAt(beat) {
+    if (beat < 0) return [55, 59, 62, 67];
+    const bar = Math.min(Math.floor(beat / 3), HB_CH.length - 1), inBar = beat - bar * 3;
+    let cur = HB_CH[bar][0][1];
+    for (const [b, n] of HB_CH[bar]) if (inBar >= b) cur = n;
+    return cur;
+  }
+  // Satz unter der Melodie: jede Stimme nimmt den nächsttieferen Akkordton (mindestens eine kleine Terz Abstand)
+  function voicing(m, chord) {
+    const pcs = new Set(chord.map(x => x % 12));
+    const below = from => { for (let x = from - 3; x > from - 15; x--) if (pcs.has(((x % 12) + 12) % 12)) return x; return from - 5; };
+    const v2 = below(m), v3 = below(v2), v4 = below(v3);
+    return [v2, v3, v4];
+  }
 
   function score() {
     const E = [];
@@ -293,32 +337,30 @@ const Music = (() => {
 
     // --- Takte 7–14: Marsch in C; 15–16 Überleitung; 17–24 in D, voller ---
     function verse(bar0, tr, full) {
-      for (const [b, m, d] of HB) add(at(bar0, b), t => {
-        brass(t, m + tr, d * B * 0.95, full ? 1.1 : 1, full ? 1.1 : 1);
-        if (full) brass(t, m + tr + 12, d * B * 0.95, 0.45, 1.2);
-        if (full) flute(t, m + tr + 12, d * B * 0.9, 0.6);
-      });
-      HB_CH.forEach((ch, i) => {
-        for (const [b, notes, bass] of ch) {
-          const n = notes.map(x => x + tr), bs = bass + tr;
-          if (b === 0) add(at(bar0 + i), t => {
-            brass(t, bs - 12, B * 0.9, 0.7, 0.7);
-            timp(t, bs, full ? 0.9 : 0.75);
-            snare(t, 0.45);
-            strings(t, n.map(x => x + 12), BAR - 0.05, full ? 0.55 : 0.35, { att: 0.15, cut: 2400 });
-          });
-          for (const beat of b === 0 ? [1, 2] : []) if (!(ch.length > 1 && beat === 2)) add(at(bar0 + i, beat), t => stab(t, n, full ? 0.6 : 0.5));
-          if (b === 2) add(at(bar0 + i, 2), t => { stab(t, n, 0.6); brass(t, bs - 12, B * 0.9, 0.6, 0.7); });
-        }
-        if (i % 2 === 1) add(at(bar0 + i, 2), t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
-        // Fläche unter der Melodie: Grundton, Quinte, None und übermäßige Quarte – in der ersten Strophe
-        // die große None (schwebend), in der zweiten die kleine (reibend); der Schlusstakt löst in Dur auf
-        const root = ch[0][2] + tr, last = i === HB_CH.length - 1;
-        const pad = last ? [root, root + 7, root + 12, root + 16] : [root, root + 7, root + (full ? 13 : 14), root + 18];
-        add(at(bar0 + i), t => {
-          strings(t, pad, BAR, full ? 0.75 : 0.65, { att: 0.25, rel: 0.5, cut: 1800, trem: full && !last });
-          if (full && !last) brass(t, root + 13, BAR - 0.1, 0.22, 0.5, { swell: true, from: 0 });
+      // Bläsersatz: 1. Trompete Melodie, 2. Trompete und Hörner die Akkordtöne darunter, Posaune eine Oktave tiefer;
+      // im zweiten Durchgang zusätzlich Hörner mit der Melodie in der Unteroktave, zweite Posaune und Piccoloflöte
+      for (const [b, m, d] of HB) {
+        const [v2, v3, v4] = voicing(m, chordAt(b)).map(x => x + tr), mel = m + tr;
+        const dur = d * B * (d >= 2 ? 0.97 : 0.86), acc = ((b % 3) + 3) % 3 === 0 ? 1.1 : 1; // Betonung auf der Eins
+        add(at(bar0, b), t => {
+          trumpet(t, mel, dur, (full ? 1.15 : 1) * acc);
+          trumpet(t, v2, dur, (full ? 0.7 : 0.6) * acc);
+          horn(t, v3, dur, full ? 0.9 : 0.8);
+          horn(t, v4, dur, full ? 0.8 : 0.7);
+          trombone(t, v3 - 12, dur, full ? 0.7 : 0.55);
+          if (full) { horn(t, mel - 12, dur, 0.7); trombone(t, v4 - 12, dur, 0.5); flute(t, mel + 12, dur * 0.95, 0.55); }
         });
+      }
+      // Begleitung: Tuba und Pauke auf der Eins, Nachschläge („hm-ta-ta“) von den Posaunen, Marschtrommel
+      HB_CH.forEach((ch, i) => {
+        const bass = ch[0][2] + tr;
+        add(at(bar0 + i), t => { tuba(t, bass - 12, B * 0.85, full ? 1.1 : 1); timp(t, bass, full ? 0.9 : 0.75); snare(t, 0.45); });
+        for (const beat of [1, 2]) {
+          const notes = chordAt(i * 3 + beat).slice(0, 3).map(x => x + tr - 12);
+          add(at(bar0 + i, beat), t => notes.forEach(n => trombone(t, n, B * 0.32, full ? 0.4 : 0.35)));
+        }
+        if (ch.length > 1) add(at(bar0 + i, ch[1][0]), t => tuba(t, ch[1][2] + tr - 12, B * 0.85, 0.9));
+        if (i % 2 === 1) add(at(bar0 + i, 2), t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
       });
     }
     verse(7, 0, false);
