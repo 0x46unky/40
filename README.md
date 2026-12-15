@@ -1,0 +1,36 @@
+# 40
+
+Persönliche Einladung zum 40. Geburtstag als kurze Retro-3D-Demo. Danach sagt man zu, ab oder „weiß noch nicht“.
+Statische Seite ohne Build und ohne Bibliotheken, ausgeliefert über GitHub Pages.
+Die Daten liegen im selben Supabase-Projekt wie Gamefrens (Tabellen und Funktionen mit Präfix `b40_`).
+
+## Persönliche Links
+Jeder Gast (oder Haushalt) bekommt einen eigenen Link: `https://0x46unky.github.io/40/#k=<Schlüssel>`.
+Die Seite schickt den Schlüssel an Supabase. Nur mit einem gültigen Schlüssel kommen Name, Datum, Ort und die
+bisherige Antwort zurück. **Im Repository stehen keine persönlichen Daten**, nur Code, Demo und Platzhalter.
+Der Teil hinter `#` geht nicht an GitHub, die Seite merkt sich den Schlüssel im Browser.
+
+## Einrichten
+1. `supabase/schema.sql` im Supabase-Dashboard unter „SQL Editor“ ausführen.
+2. Eckdaten und Gäste nach `supabase/setup.example.sql` eintragen. Echte Daten nicht ins Repository,
+   lokal ggf. als `supabase/setup.sql` speichern (steht in `.gitignore`).
+3. `select * from public.b40_links;` listet alle Links zum Verschicken.
+
+## Lokal starten
+In diesem Ordner `python -m http.server 8000` und öffnen:
+- http://localhost:8000/?mock#k=test – Testdaten ohne Server (Gast mit 2 Personen; `#k=solo` für 1 Person)
+- http://localhost:8000/?mock&still=8#k=test – Standbild der Demo bei Sekunde 8
+- Erneut die Demo statt direkt der Antwort: im Browser `localStorage` leeren (`b40.seen.*`).
+
+## Dateien
+| Datei | Inhalt |
+|---|---|
+| `index.html`, `css/style.css` | Seite: Start, Demo, Antwort, Infos |
+| `js/config.js` | Supabase-Projekt und öffentlicher Schlüssel |
+| `js/api.js` | RPC-Aufrufe, Testmodus `?mock` |
+| `js/app.js` | Ablauf, Antwort, Infos, Kalendereintrag |
+| `js/demo.js` | Demo (vorerst Platzhalter) |
+| `supabase/schema.sql` | Tabellen, Funktionen, Rechte |
+| `supabase/setup.example.sql` | Vorlage für Eckdaten und Gäste |
+
+Plan und nächste Schritte: [PLAN.md](PLAN.md). Versionen: [CHANGELOG.md](CHANGELOG.md).

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Einladung</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="logo">4<span>0</span></h1>
+    <button type="button" id="btn-infos" class="key-btn" hidden>ℹ Infos</button>
+  </header>
+
+  <main>
+    <!-- Laden, ungültiger Link, keine Verbindung -->
+    <section id="msg" class="card center">
+      <p id="msg-text">Einladung wird geladen …</p>
+      <button type="button" id="msg-retry" class="key-btn" hidden>Nochmal versuchen</button>
+    </section>
+
+    <!-- Erster Aufruf: Klick nötig, damit der Ton starten darf -->
+    <section id="start" class="card center" hidden>
+      <p class="kicker">Post für</p>
+      <h2 id="start-name" class="guest-name"></h2>
+      <p class="muted">Eine kleine Einladung als Retro-Demo. Ton an!</p>
+      <button type="button" id="btn-play" class="primary big">▶ Einladung abspielen</button>
+      <button type="button" id="btn-skip-start" class="link-btn">Direkt zur Antwort</button>
+    </section>
+
+    <!-- Demo -->
+    <div id="stage" class="stage" hidden>
+      <canvas id="screen" width="1280" height="720"></canvas>
+      <button type="button" id="btn-skip" class="skip-btn">Überspringen ⏭</button>
+    </div>
+
+    <!-- Antwort -->
+    <section id="rsvp" class="card" hidden>
+      <h2>Hallo <span id="rsvp-name" class="guest-name"></span>!</h2>
+      <p id="rsvp-lead" class="lead"></p>
+      <p id="rsvp-when" class="when"></p>
+
+      <form id="rsvp-form" novalidate>
+        <p id="rsvp-question" class="question">Kommst du?</p>
+        <div class="choices" role="radiogroup" aria-label="Antwort">
+          <button type="button" class="choice" data-status="yes" role="radio" aria-checked="false">✅<span>Ich komme</span></button>
+          <button type="button" class="choice" data-status="maybe" role="radio" aria-checked="false">🤔<span>Weiß noch nicht</span></button>
+          <button type="button" class="choice" data-status="no" role="radio" aria-checked="false">❌<span>Kann leider nicht</span></button>
+        </div>
+
+        <div class="fields">
+          <label>Name
+            <input id="f-name" type="text" maxlength="80" autocomplete="name">
+          </label>
+          <label id="f-people-wrap" hidden>Personen
+            <select id="f-people"></select>
+          </label>
+          <label class="wide"><span>Nachricht <span class="muted">(optional)</span></span>
+            <textarea id="f-message" maxlength="500" rows="2"></textarea>
+          </label>
+        </div>
+
+        <button type="submit" id="btn-send" class="primary big" disabled>Antwort senden</button>
+        <p id="rsvp-status" class="status" aria-live="polite"></p>
+        <p id="rsvp-until" class="muted small"></p>
+      </form>
+
+      <div class="row">
+        <button type="button" id="btn-replay" class="key-btn">↻ Video nochmal</button>
+        <button type="button" id="btn-infos2" class="key-btn">ℹ Infos</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="infos" class="dialog">
+    <h2 id="i-title"></h2>
+    <dl class="facts">
+      <dt>📅</dt><dd id="i-date"></dd>
+      <dt>🕖</dt><dd id="i-time"></dd>
+      <dt>📍</dt><dd><span id="i-place"></span><span id="i-address" class="pre"></span><a id="i-map" target="_blank" rel="noopener noreferrer" hidden>Karte öffnen ↗</a></dd>
+      <dt id="i-info-k">ℹ</dt><dd id="i-info" class="pre"></dd>
+      <dt id="i-contact-k">☎</dt><dd id="i-contact"></dd>
+      <dt id="i-until-k">⏳</dt><dd id="i-until"></dd>
+    </dl>
+    <div class="row">
+      <button type="button" id="btn-ics" class="key-btn">📆 In den Kalender</button>
+      <button type="button" id="btn-close" class="primary">Schließen</button>
+    </div>
+  </dialog>
+
+  <footer>v1</footer>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/api.js?v=1"></script>
+  <script src="js/demo.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
