@@ -311,6 +311,14 @@ const Music = (() => {
           if (b === 2) add(at(bar0 + i, 2), t => { stab(t, n, 0.6); brass(t, bs - 12, B * 0.9, 0.6, 0.7); });
         }
         if (i % 2 === 1) add(at(bar0 + i, 2), t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
+        // Dissonante Fläche unter der Melodie: Grundton, Quinte, kleine None, übermäßige Quarte;
+        // erst der Schlusstakt der Strophe löst sich in reines Dur auf
+        const root = ch[0][2] + tr, last = i === HB_CH.length - 1;
+        const pad = last ? [root, root + 7, root + 12, root + 16] : [root, root + 7, root + 13, root + 18];
+        add(at(bar0 + i), t => {
+          strings(t, pad, BAR, full ? 3.0 : 2.6, { att: 0.25, rel: 0.5, cut: 1800, trem: full && !last });
+          if (full && !last) brass(t, root + 13, BAR - 0.1, 1.0, 0.7, { swell: true, from: 0 });
+        });
       });
     }
     verse(7, 0, false);
@@ -324,12 +332,13 @@ const Music = (() => {
     add(at(17), t => crash(t, 1));
     add(at(21), t => crash(t, 0.7));
 
-    // --- Takte 25–28: ruhig, Flöte über Streichern ---
+    // --- Takte 25–28: ruhig, die Flöte spielt beide Phrasen bis zum Grundton („… to you“) ---
     add(at(25), t => strings(t, [50, 57, 62, 66, 69], BAR, 0.9, { att: 0.6 }));
-    add(at(26), t => strings(t, [47, 54, 62, 66, 71], BAR, 0.85, { att: 0.5 }));
-    add(at(27), t => strings(t, [43, 55, 59, 62, 67], BAR, 0.85, { att: 0.5 }));
-    add(at(28), t => strings(t, [45, 57, 61, 64, 69], BAR, 0.85, { att: 0.5, rel: 1.4 }));
-    for (const [b, m, d] of HB.slice(0, 8)) add(at(26, b), t => flute(t, m + 14, d * B * 0.95, 1.5));
+    add(at(26), t => strings(t, [45, 57, 61, 64, 69], BAR, 0.85, { att: 0.4 }));
+    add(at(27), t => strings(t, [45, 55, 61, 64, 67], BAR, 0.85, { att: 0.4 }));
+    add(at(28), t => strings(t, [38, 50, 57, 62, 66], BAR, 0.9, { att: 0.4, rel: 1.6 }));
+    for (const [b, m, d] of HB.slice(0, 12)) add(at(25, b), t => flute(t, m + 14, (b === 9 ? 3.2 : d) * B * 0.95, 1.5));
+    [62, 66, 69, 74, 78, 81].forEach((m, i) => add(at(28) + i * 0.11, t => harp(t, m, 0.9)));
 
     // --- Takte 29–32: geheimnisvoll, Kamera schwenkt ---
     add(at(29), t => strings(t, [38, 50, 53, 57], 4 * BAR, 1.6, { att: 1.2, trem: true, cut: 1500 }));
