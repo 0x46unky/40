@@ -316,8 +316,8 @@ const Music = (() => {
         const root = ch[0][2] + tr, last = i === HB_CH.length - 1;
         const pad = last ? [root, root + 7, root + 12, root + 16] : [root, root + 7, root + (full ? 13 : 14), root + 18];
         add(at(bar0 + i), t => {
-          strings(t, pad, BAR, full ? 1.9 : 1.7, { att: 0.25, rel: 0.5, cut: 1800, trem: full && !last });
-          if (full && !last) brass(t, root + 13, BAR - 0.1, 0.55, 0.6, { swell: true, from: 0 });
+          strings(t, pad, BAR, full ? 0.75 : 0.65, { att: 0.25, rel: 0.5, cut: 1800, trem: full && !last });
+          if (full && !last) brass(t, root + 13, BAR - 0.1, 0.22, 0.5, { swell: true, from: 0 });
         });
       });
     }

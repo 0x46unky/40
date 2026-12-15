@@ -163,136 +163,253 @@ const Demo = (() => {
     g.globalAlpha = 1;
   }
 
-  // ---------- Verstärker ----------
+  // ---------- Retro-3D: flach schattierte Polygone mit Leuchtkanten ----------
+  // Kamera im Ursprung, Blick nach +z, y nach oben. Modelle bestehen aus Flächen { pts, col, edge, bias, emit, lines, after }.
+  const F3 = 900;
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+  const LIGHT = nrm([-0.45, 0.6, -0.65]), RIM = nrm([0.75, 0.2, 0.6]);
+  const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const mixc = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  function mMul(A, B) {
+    const r = new Array(12);
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) r[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+      r[9 + i] = A[i * 3] * B[9] + A[i * 3 + 1] * B[10] + A[i * 3 + 2] * B[11] + A[9 + i];
+    }
+    return r;
+  }
+  const mT = (x, y, z) => [1, 0, 0, 0, 1, 0, 0, 0, 1, x, y, z];
+  const mRX = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c, 0, 0, 0]; };
+  const mRY = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c, 0, 0, 0]; };
+  const mRZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1, 0, 0, 0]; };
+  const mAp = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z + m[9], m[3] * x + m[4] * y + m[5] * z + m[10], m[6] * x + m[7] * y + m[8] * z + m[11]];
+  const proj = c => [W / 2 + F3 * c[0] / c[2], H / 2 - F3 * c[1] / c[2]];
+  // Bildschirmpunkt und Maßstab (Pixel je Modelleinheit) → Position im Raum
+  const place = (x, y, s) => { const z = F3 / s; return mT((x - W / 2) * z / F3, -(y - H / 2) * z / F3, z); };
+
+  // Modellbau
+  const area = o => { let a = 0; for (let i = 0; i < o.length; i++) { const p = o[i], q = o[(i + 1) % o.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; };
+  const ccw = o => area(o) > 0 ? o : o.slice().reverse();
+  const ring = (n, rx, ry = rx, cx = 0, cy = 0, rot = 0) =>
+    Array.from({ length: n }, (_, i) => { const a = rot + (i / n) * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  /** Prisma: Umriss (x, y) zwischen z0 und z1. o.z0 / o.z1: Eigenschaften der Deckflächen; map: Achsen tauschen */
+  function prism(m, outline, z0, z1, col, o = {}, map = p => p) {
+    const ol = ccw(outline), n = ol.length;
+    const base = { col, edge: o.edge, bias: o.bias };
+    m.push({ ...base, ...o.z1, pts: ol.map(([x, y]) => map([x, y, z1])) });
+    m.push({ ...base, ...o.z0, pts: ol.slice().reverse().map(([x, y]) => map([x, y, z0])) });
+    for (let i = 0; i < n; i++) {
+      const a = ol[i], b = ol[(i + 1) % n];
+      m.push({ ...base, col: o.side || col, pts: [map([a[0], a[1], z0]), map([b[0], b[1], z0]), map([b[0], b[1], z1]), map([a[0], a[1], z1])] });
+    }
+  }
+  const box = (m, x0, x1, y0, y1, z0, z1, col, o) => prism(m, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z0, z1, col, o);
+  /** einzelne Fläche bei z, sichtbar von -z (dir −1) oder +z (dir +1) */
+  function cap(m, outline, z, dir, col, o = {}) {
+    const ol = ccw(outline);
+    m.push({ col, ...o, pts: (dir > 0 ? ol : ol.slice().reverse()).map(([x, y]) => [x, y, z]) });
+  }
+  /** Fläche so wenden, dass ihre Normale von einem Mittelpunkt weg zeigt */
+  function orient(pts, c) {
+    let nx = 0, ny = 0, nz = 0, mx = 0, my = 0, mz = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
+      mx += a[0]; my += a[1]; mz += a[2];
+    }
+    const k = pts.length;
+    return nx * (mx / k - c[0]) + ny * (my / k - c[1]) + nz * (mz / k - c[2]) < 0 ? pts.slice().reverse() : pts;
+  }
+  // Zylinder entlang x (Achsen zyklisch getauscht: Umriss in y/z, Länge in x)
+  const cylX = (m, n, r, cy, cz, x0, x1, col, o) => prism(m, ring(n, r, r, cy, cz, Math.PI / n), x0, x1, col, o, ([u, v, w]) => [w, u, v]);
+
+  /** Zeichnet ein Modell mit Matrix M; gibt die Abbildung Modellpunkt → Bildschirm zurück */
+  function render(m, M, o = {}) {
+    const items = [];
+    for (const f of m) {
+      const cs = f.pts.map(p => mAp(M, p[0], p[1], p[2]));
+      let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0, near = false;
+      for (let i = 0; i < cs.length; i++) {
+        const a = cs[i], b = cs[(i + 1) % cs.length];
+        if (a[2] < 8) near = true;
+        nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]);
+        cx += a[0]; cy += a[1]; cz += a[2];
+      }
+      if (near || nx * cx + ny * cy + nz * cz >= 0) continue; // hinter der Kamera oder abgewandt
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      let col = f.col;
+      if (!f.emit) {
+        const k = 0.45 + 0.65 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+        const r = Math.max(0, nx * RIM[0] + ny * RIM[1] + nz * RIM[2]) * 0.3 * (o.rim ?? 1);
+        col = [f.col[0] * k + 70 * r, f.col[1] * k + 190 * r, f.col[2] * k + 255 * r];
+      }
+      items.push({ d: cz / cs.length + (f.bias || 0), sp: cs.map(proj), col, f });
+    }
+    items.sort((a, b) => b.d - a.d);
+    const P = p => proj(mAp(M, p[0], p[1], p[2]));
+    g.lineJoin = 'round';
+    for (const it of items) {
+      const s = it.sp;
+      g.beginPath(); g.moveTo(s[0][0], s[0][1]);
+      for (let i = 1; i < s.length; i++) g.lineTo(s[i][0], s[i][1]);
+      g.closePath();
+      g.fillStyle = rgb(it.col); g.fill();
+      if (it.f.edge !== false) {
+        g.strokeStyle = rgb(mixc(it.col, o.edgeCol || [255, 230, 200], o.edgeK ?? 0.45));
+        g.lineWidth = o.lw || 1.2; g.stroke();
+      }
+      if (it.f.lines) for (const [a, b, css, w] of it.f.lines) {
+        const A = P(a), B = P(b);
+        g.strokeStyle = css; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+      }
+      if (it.f.after) it.f.after(P);
+    }
+    return P;
+  }
+  /** Text auf einer Modellfläche (affine Näherung der Perspektive) */
+  function decal(P, o, text, font, col) {
+    const a = P(o), b = P([o[0] + 1, o[1], o[2]]), c = P([o[0], o[1] - 1, o[2]]);
+    g.save();
+    g.setTransform(b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1], a[0], a[1]);
+    g.font = font; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText(text, 0, 0);
+    g.restore();
+  }
+
+  // ---------- Verstärker (3D) ----------
+  const TOLEX = [38, 34, 46], GOLD = [222, 184, 92], CHROME = [196, 196, 208], BLACK = [22, 20, 26];
+  // Ebenen über bias: Aufgesetztes (negativ) wird nach, Rückseitiges (positiv) vor dem Gehäuse gezeichnet
+  const AMP_MODEL = (() => {
+    const m = [];
+    box(m, -130, 130, -150, 150, -70, 70, TOLEX);
+    // Bespannung mit Webmuster, Lautsprecher aus Ringen, Schriftzug
+    const weave = [];
+    for (let y = -132; y < 86; y += 12) weave.push([[-116, y, -70.8], [116, y, -70.8], 'rgba(140,120,100,.28)', 1]);
+    cap(m, [[-118, -140], [118, -140], [118, 88], [-118, 88]], -70.6, -1, [64, 54, 48], { bias: -1000, lines: weave,
+      after: P => decal(P, [-96, 66, -71], '40', `italic 800 34px ${FONT}`, '#efe6d8') });
+    cap(m, ring(16, 82, 82, 0, -30), -71.2, -1, [30, 27, 34], { bias: -2000 });
+    cap(m, ring(16, 56, 56, 0, -30), -71.8, -1, [52, 46, 56], { bias: -3000 });
+    cap(m, ring(12, 20, 20, 0, -30), -72.4, -1, [130, 124, 138], { bias: -4000 });
+    // Bedienfeld mit Reglern und Kontrolllampe
+    box(m, -122, 122, 96, 142, -78, -70, GOLD, { bias: -1000 });
+    for (let i = 0; i < 8; i++) {
+      const x = -98 + i * 25;
+      box(m, x - 7, x + 7, 112, 126, -88, -78, BLACK, { bias: -2000,
+        z0: { lines: [[[x, 119, -88.2], [x + 4, 124, -88.2], '#efe6d8', 1.5]] } });
+    }
+    box(m, 102, 112, 114, 124, -84, -78, [255, 60, 60], { bias: -2000, z0: { emit: true, lamp: true } });
+    // Metallecken und Griff
+    for (const x of [-130, 130]) for (const y of [-150, 150]) for (const z of [-70, 70]) box(m, x - 9, x + 9, y - 9, y + 9, z - 9, z + 9, CHROME, { bias: z < 0 ? -1500 : 0 });
+    box(m, -46, 46, 150, 162, -14, 14, BLACK, { bias: -1000 });
+    return m;
+  })();
   const AMP = { x: W * 0.68, y: H * 0.62, s: 0.9 };
   const ampPos = t => ({ x: AMP.x + Math.sin(t * 0.5) * 6, y: AMP.y + (H * 1.05 - panAt(t)) + Math.sin(t * 0.8) * 5, s: AMP.s });
   function amp(t) {
     if (t < T.PAN[0] || t >= T.BOOM) return;
     const p = ampPos(t);
     if (p.y > H + 260) return;
-    g.save();
-    g.translate(p.x, p.y); g.rotate(Math.sin(t * 0.4) * 0.03); g.scale(p.s, p.s);
-    // Leuchten
-    const halo = g.createRadialGradient(0, 0, 60, 0, 0, 330);
+    // Leuchten hinter dem Verstärker
+    const halo = g.createRadialGradient(p.x, p.y, 60, p.x, p.y, 330);
     halo.addColorStop(0, 'rgba(75,213,238,.16)'); halo.addColorStop(1, 'rgba(75,213,238,0)');
-    g.fillStyle = halo; g.fillRect(-340, -340, 680, 680);
-    // Oberseite und rechte Seite
-    g.fillStyle = '#2b2730';
-    g.beginPath(); g.moveTo(-130, -150); g.lineTo(130, -150); g.lineTo(172, -178); g.lineTo(-88, -178); g.closePath(); g.fill();
-    g.fillStyle = '#121016';
-    g.beginPath(); g.moveTo(130, -150); g.lineTo(172, -178); g.lineTo(172, 122); g.lineTo(130, 150); g.closePath(); g.fill();
-    g.fillStyle = '#0c0b0e'; g.fillRect(-20, -172, 80, 10); // Griff
-    // Front
-    g.fillStyle = '#1d1b21'; g.fillRect(-130, -150, 260, 300);
-    g.strokeStyle = '#3d3846'; g.lineWidth = 3; g.strokeRect(-130, -150, 260, 300);
-    // Bedienfeld mit Reglern
-    const panel = g.createLinearGradient(0, -140, 0, -100);
-    panel.addColorStop(0, '#e6c770'); panel.addColorStop(1, '#a8833a');
-    g.fillStyle = panel; g.fillRect(-120, -140, 240, 40);
-    for (let i = 0; i < 8; i++) {
-      const kx = -96 + i * 26;
-      g.fillStyle = '#111'; g.beginPath(); g.arc(kx, -120, 8, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#efe6d8'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(kx, -120); g.lineTo(kx + Math.cos(-0.6 + i * 0.25) * 7, -120 + Math.sin(-0.6 + i * 0.25) * 7); g.stroke();
-    }
-    g.fillStyle = Math.sin(t * 5) > -0.3 ? '#ff4040' : '#5a1010';
-    g.beginPath(); g.arc(108, -120, 5, 0, Math.PI * 2); g.fill();
-    // Bespannung
-    g.fillStyle = '#2e2620'; g.fillRect(-118, -92, 236, 232);
-    g.save(); g.beginPath(); g.rect(-118, -92, 236, 232); g.clip();
-    g.strokeStyle = 'rgba(90,75,60,.45)'; g.lineWidth = 1;
-    for (let i = -240; i < 240; i += 7) { g.beginPath(); g.moveTo(i, -92); g.lineTo(i + 232, 140); g.moveTo(i + 232, -92); g.lineTo(i, 140); g.stroke(); }
-    g.restore();
-    g.strokeStyle = '#5a4e44'; g.lineWidth = 2; g.strokeRect(-118, -92, 236, 232);
-    g.fillStyle = '#efe6d8'; g.font = `italic 800 46px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('40', 0, -55);
-    g.fillStyle = '#8d8a94';
-    for (const [cx, cy] of [[-130, -150], [130, -150], [-130, 150], [130, 150]]) g.fillRect(cx - 9, cy - 9, 18, 18);
-    g.strokeStyle = 'rgba(120,200,255,.5)'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(-130, 150); g.lineTo(-130, -150); g.lineTo(-88, -178); g.stroke();
-    g.restore();
+    g.fillStyle = halo; g.fillRect(p.x - 340, p.y - 340, 680, 680);
+    // Kontrolllampe blinkt
+    for (const f of AMP_MODEL) if (f.lamp) f.col = Math.sin(t * 5) > -0.3 ? [255, 70, 70] : [90, 16, 16];
+    const M = mMul(place(p.x, p.y, p.s), mMul(mRX(0.22), mRY(0.5 + Math.sin(t * 0.45) * 0.22)));
+    render(AMP_MODEL, M, { edgeCol: [110, 220, 255], edgeK: 0.35 });
   }
 
-  // ---------- Gitarren-Raumschiff ----------
-  // Lokale Koordinaten: Kopfplatte (Bug) zeigt nach +x, Korpus mit Triebwerk hinten.
-  const BODY = new Path2D(
-    'M-205 0 C-215 -55 -160 -72 -130 -52 C-112 -40 -96 -48 -82 -60 C-66 -74 -40 -72 -38 -56 ' +
-    'C-36 -42 -54 -30 -54 -14 L-54 14 C-54 28 -42 36 -46 48 C-50 62 -74 64 -88 54 ' +
-    'C-100 46 -112 44 -130 54 C-160 72 -215 55 -205 0 Z');
-  const GUARD = new Path2D(
-    'M-178 -6 C-176 -38 -150 -44 -128 -34 C-110 -26 -96 -34 -84 -44 C-72 -54 -58 -50 -60 -38 L-60 30 ' +
-    'C-62 42 -78 46 -90 40 C-104 34 -120 36 -134 44 C-156 54 -180 30 -178 -6 Z');
-  const HEAD = new Path2D('M152 -10 L168 -13 C182 -22 204 -24 214 -16 C220 -10 214 -2 206 0 L190 6 C178 12 166 12 152 10 Z');
-  function guitar(x, y, ang, s, t, boost = 0) {
-    g.save();
-    g.translate(x, y); g.rotate(ang); g.scale(s, s);
-    // Triebwerksstrahl
-    const fl = 1 + Math.sin(t * 40) * 0.08 + boost;
-    const jet = g.createRadialGradient(-215, 0, 4, -215, 0, 90 * fl);
-    jet.addColorStop(0, 'rgba(255,255,255,.95)'); jet.addColorStop(0.25, 'rgba(110,200,255,.75)'); jet.addColorStop(1, 'rgba(46,120,255,0)');
-    g.fillStyle = jet; g.beginPath(); g.ellipse(-230, 0, 95 * fl, 48, 0, 0, Math.PI * 2); g.fill();
-    // Korpus (Sunburst)
-    const sb = g.createRadialGradient(-125, 0, 8, -125, 0, 95);
-    sb.addColorStop(0, '#f4b942'); sb.addColorStop(0.45, '#e86a3a'); sb.addColorStop(0.8, '#9a1f3c'); sb.addColorStop(1, '#3a0d1e');
-    g.fillStyle = sb; g.fill(BODY);
-    g.strokeStyle = '#efe6d8'; g.lineWidth = 2.2; g.stroke(BODY);
-    g.fillStyle = 'rgba(239,230,216,.92)'; g.fill(GUARD);
-    g.strokeStyle = 'rgba(60,40,40,.5)'; g.lineWidth = 1; g.stroke(GUARD);
-    // Hals mit Griffbrett, Bünden und Punkten
-    g.fillStyle = '#d29a5c'; g.fillRect(-60, -9, 214, 18);
-    g.fillStyle = '#4a2a18'; g.fillRect(-60, -7.5, 214, 15);
-    g.strokeStyle = '#c9c6cf'; g.lineWidth = 1.2;
-    for (let i = 0, fx = 152; i < 21; i++) { fx -= (212 / 21) * (1.35 - i * 0.03); g.beginPath(); g.moveTo(fx, -7.5); g.lineTo(fx, 7.5); g.stroke(); }
-    g.fillStyle = '#efe6d8';
-    for (const fx of [120, 96, 74, 55, 30, 0]) { g.beginPath(); g.arc(fx, 0, 1.8, 0, Math.PI * 2); g.fill(); }
-    // Kopfplatte mit Mechaniken
-    g.fillStyle = '#d29a5c'; g.fill(HEAD); g.strokeStyle = '#7a5530'; g.lineWidth = 1; g.stroke(HEAD);
-    g.fillStyle = '#c9c6cf';
-    for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(166 + i * 8, -17 - i * 0.6, 2.6, 0, Math.PI * 2); g.fill(); }
+  // ---------- Gitarren-Raumschiff (3D) ----------
+  // Modellkoordinaten: Bug (Kopfplatte) nach +x, Schlagbrett-Seite zeigt nach −z.
+  const flipY = pts => pts.map(([x, y]) => [x, -y]);
+  const SHIP_BODY = flipY([[-205, 0], [-200, -35], [-180, -58], [-150, -64], [-125, -50], [-105, -44], [-88, -56], [-68, -70], [-48, -68],
+    [-38, -56], [-44, -38], [-54, -20], [-54, 20], [-46, 36], [-44, 50], [-58, 60], [-80, 58], [-100, 46], [-120, 48], [-150, 62], [-182, 56], [-202, 32]]);
+  const SHIP_GUARD = flipY([[-178, -6], [-165, -36], [-130, -36], [-96, -38], [-70, -52], [-60, -40], [-60, 30], [-80, 44], [-110, 36], [-140, 46], [-170, 32]]);
+  const SHIP_HEAD = flipY([[152, -10], [168, -13], [185, -21], [204, -24], [214, -16], [212, -6], [190, 6], [166, 11], [152, 10]]);
+  const GUN3 = [[246, 0, -3], [-126, 116, 3], [-126, -116, 3]]; // Bugkanone, Flügelkanonen
+  const RED = [200, 40, 64], MAPLE = [214, 160, 96], ROSE = [74, 42, 24], GUNMETAL = [88, 94, 116], WING = [120, 28, 58];
+  const SHIP_MODEL = (() => {
+    const m = [];
+    // Korpus mit Sunburst-Einlage und Schlagbrett
+    prism(m, SHIP_BODY, -14, 14, RED, { side: [150, 30, 50] });
+    cap(m, SHIP_BODY.map(([x, y]) => [-125 + (x + 125) * 0.7, y * 0.7]), -14.6, -1, [244, 140, 58], { bias: -1000 });
+    cap(m, SHIP_GUARD, -15.4, -1, [236, 226, 210], { bias: -2000 });
     // Tonabnehmer, Steg, Regler
-    for (const px of [-150, -118, -86]) {
-      g.fillStyle = '#16141a'; g.fillRect(px - 5, -17, 10, 34);
-      g.fillStyle = '#9a96a3'; for (let k = 0; k < 6; k++) g.fillRect(px - 1.5, -14 + k * 5.4, 3, 2);
+    for (const px of [-150, -118, -86]) box(m, px - 5, px + 5, -17, 17, -19, -15, BLACK, { bias: -3000 });
+    box(m, -188, -176, -19, 19, -19, -15, CHROME, { bias: -3000 });
+    for (const [kx, ky] of [[-168, -30], [-150, -38], [-132, -42]]) box(m, kx - 4, kx + 4, ky - 4, ky + 4, -20, -15, CHROME, { bias: -3000 });
+    // Hals, Griffbrett mit Bünden und leuchtenden Saiten
+    box(m, -60, 152, -9, 9, -9, 5, MAPLE, { bias: -500 });
+    const lines = [];
+    for (let i = 0, fx = 150; i < 20; i++) { fx -= (210 / 20) * (1.32 - i * 0.03); lines.push([[fx, -7.5, -12.2], [fx, 7.5, -12.2], '#c9c6cf', 1]); }
+    for (let k = 0; k < 6; k++) { const y = -6 + k * 2.4; lines.push([[-182, y, -20], [152, y, -12.6], 'rgba(150,240,255,.85)', 0.9]); }
+    box(m, -60, 150, -7.5, 7.5, -12, -9, ROSE, { bias: -4000, z0: { lines } });
+    // Kopfplatte mit Mechaniken und Bugkanone
+    prism(m, SHIP_HEAD, -8, 4, MAPLE, { bias: -500 });
+    for (let i = 0; i < 6; i++) { const x = 166 + i * 8, y = 17 + i * 0.6; box(m, x - 2.5, x + 2.5, y - 2.5, y + 2.5, -13, -8, CHROME, { bias: -3000 }); }
+    box(m, 208, 242, -3, 3, -6, 0, GUNMETAL, { bias: -600 });
+    box(m, 242, 247, -2, 2, -5, -1, [255, 80, 80], { z1: { emit: true }, z0: { emit: true }, bias: -600 });
+    // gepfeilte Flügel mit Laserkanonen
+    for (const sgn of [1, -1]) {
+      prism(m, [[-165, 50 * sgn], [-112, 55 * sgn], [-190, 118 * sgn], [-208, 112 * sgn]], 0, 6, WING, { bias: 400 });
+      box(m, -205, -130, sgn * 113 - 3, sgn * 113 + 3, 0, 6, GUNMETAL, { bias: 300 });
+      box(m, -130, -125, sgn * 113 - 2, sgn * 113 + 2, 1, 5, [255, 80, 80], { bias: 300, z0: { emit: true } });
     }
-    g.fillStyle = '#c9c6cf'; g.fillRect(-186, -19, 12, 38);
-    for (const [kx, ky] of [[-168, 30], [-150, 38], [-132, 42]]) { g.beginPath(); g.arc(kx, ky, 5, 0, Math.PI * 2); g.fill(); }
-    // Saiten
-    g.strokeStyle = 'rgba(230,230,240,.7)'; g.lineWidth = 0.6;
-    for (let k = 0; k < 6; k++) { const yy = -6 + k * 2.4; g.beginPath(); g.moveTo(-180, yy); g.lineTo(152, yy); g.stroke(); }
-    // Laserkanonen an den Hörnern und am Bug
-    g.fillStyle = '#ff5a5a';
-    g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 9);
-    for (const [cx, cy] of GUNS) { g.beginPath(); g.arc(cx, cy, 3.5, 0, Math.PI * 2); g.fill(); }
-    g.restore();
-  }
-  const GUNS = [[214, -16], [-44, -64], [-48, 56]];
+    // Triebwerksgondeln (achteckig), Düsen leuchten
+    for (const sgn of [1, -1]) cylX(m, 8, 13, 34 * sgn, 18, -248, -150, GUNMETAL, { bias: 600, z0: { col: [150, 230, 255], emit: true } });
+    // Cockpitkuppel (facettiert)
+    const base = ring(6, 18, 13, -176, 0), top = ring(6, 8, 6, -176, 0);
+    for (let i = 0; i < 6; i++) {
+      const a = base[i], b = base[(i + 1) % 6], c = top[(i + 1) % 6], d = top[i];
+      m.push({ col: [70, 190, 230], bias: -3000, pts: orient([[a[0], a[1], -15], [d[0], d[1], -26], [c[0], c[1], -26], [b[0], b[1], -15]], [-176, 0, -10]) });
+    }
+    cap(m, top, -26, -1, [150, 230, 255], { bias: -3500 });
+    return m;
+  })();
+  // Wo im Bild die Triebwerke und Kanonen sind
+  const JETS = [[-252, 34, 18], [-252, -34, 18]];
+
   // Flugbahn: von oben über die Kamera hinweg in die Tiefe, dann auf den Verstärker ausrichten.
+  // x, y, s: Bildschirmposition und Maßstab; ang: Richtung im Bild; yaw: Neigung in die Tiefe; roll: Rollen um die Längsachse
   function shipAt(t) {
     const e = t - T.SHIP;
     if (t < T.BOOM + 0.5) {
       const k = ease(e / 5.2);
-      const x = lerp(W * 0.22, W * 0.3, k), y = lerp(-H * 0.6, H * 0.36, k) + Math.sin(t * 1.3) * 4 * k;
-      const s = lerp(3.4, 0.62, Math.pow(k, 0.7));
+      const x = lerp(W * 0.12, W * 0.27, k), y = lerp(-H * 0.05, H * 0.38, k) + Math.sin(t * 1.3) * 4 * k;
+      const s = lerp(2.6, 0.85, Math.pow(k, 0.7));
       const target = ampPos(t);
-      const travelAng = Math.atan2(H * 0.96, W * 0.08);
+      const travelAng = Math.atan2(H * 0.43, W * 0.15);
       const aimAng = Math.atan2(target.y - y, target.x - x);
-      return { x, y, s, ang: lerp(travelAng, aimAng, ease((e - 2.6) / 2.4)) };
+      return { x, y, s, ang: lerp(travelAng, aimAng, ease((e - 2.6) / 2.4)),
+        yaw: lerp(-0.95, -0.4, k), roll: 1.1 * (1 - ease(e / 4.2)) + 0.22 * Math.sin(t * 1.1) };
     }
-    // nach der Explosion: abdrehen und davonfliegen
+    // nach der Explosion: abdrehen, in die Kurve legen und davonfliegen
     const k = ease((t - T.BOOM - 0.5) / 3.2);
     const p = shipAt(T.BOOM + 0.499);
-    return { x: lerp(p.x, W * 1.05, k), y: lerp(p.y, H * 0.08, k), s: lerp(p.s, 0.22, k), ang: lerp(p.ang, -0.5, ease(k * 1.6)) };
+    return { x: lerp(p.x, W * 1.05, k), y: lerp(p.y, H * 0.08, k), s: lerp(p.s, 0.22, k), ang: lerp(p.ang, -0.5, ease(k * 1.6)),
+      yaw: lerp(p.yaw, -1.0, k), roll: lerp(p.roll, -0.9, ease(k * 1.4)) };
   }
-  const local = (p, lx, ly) => ({
-    x: p.x + (lx * Math.cos(p.ang) - ly * Math.sin(p.ang)) * p.s,
-    y: p.y + (lx * Math.sin(p.ang) + ly * Math.cos(p.ang)) * p.s,
-  });
+  // Drehpunkt im Korpus (Modell um 120 Einheiten verschoben), damit der Korpus beim Überflug im Bild ist
+  const shipMatrix = p => mMul(place(p.x, p.y, p.s), mMul(mRZ(-p.ang), mMul(mRY(p.yaw), mMul(mRX(p.roll), mT(120, 0, 0)))));
+  const shipPoint = (p, q) => proj(mAp(shipMatrix(p), q[0], q[1], q[2]));
   function ship(t) {
     if (t < T.SHIP) return;
-    const p = shipAt(t);
-    guitar(p.x, p.y, p.ang, p.s, t, t > T.BOOM + 0.5 ? 0.5 : 0);
+    const p = shipAt(t), M = shipMatrix(p);
+    render(SHIP_MODEL, M, { edgeCol: [255, 225, 190], edgeK: 0.4, lw: Math.max(0.8, Math.min(1.6, p.s * 1.2)) });
+    // Triebwerksstrahl
+    const fl = 1 + Math.sin(t * 40) * 0.08 + (t > T.BOOM + 0.5 ? 0.5 : 0);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const j of JETS) {
+      const c = mAp(M, j[0], j[1], j[2]);
+      if (c[2] < 8) continue;
+      const [x, y] = proj(c), r = (F3 / c[2]) * 34 * fl;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.3, 'rgba(110,200,255,.7)'); gr.addColorStop(1, 'rgba(46,120,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
   }
-  // Schüsse vom Bug und von den Hörnern; Ziele leicht gestreut, der letzte trifft die Mitte
+  // Schüsse aus Bug- und Flügelkanonen; Ziele leicht gestreut, der letzte trifft die Mitte
   function lasers(t) {
     const H2 = rng(7);
     T.SHOTS.forEach((s, i) => {
@@ -300,7 +417,7 @@ const Demo = (() => {
       const dx = last ? 0 : (H2() - 0.5) * 120, dy = last ? 0 : (H2() - 0.5) * 140;
       const e = t - s;
       if (e < 0 || e > T.BOLT + 0.25) return;
-      const a = local(shipAt(s), GUNS[i % 3][0], GUNS[i % 3][1]);
+      const [ax, ay] = shipPoint(shipAt(s), GUN3[i % 3]), a = { x: ax, y: ay };
       const tgt = ampPos(s + T.BOLT), b = { x: tgt.x + dx, y: tgt.y + dy };
       g.save(); g.globalCompositeOperation = 'lighter';
       if (e <= T.BOLT) {
