@@ -164,9 +164,10 @@ const Demo = (() => {
   // ---------- Lauftext ----------
   // Der Text wird einmal auf eine Textur gezeichnet und dann Zeile für Zeile in Perspektive auf den Schirm gelegt.
   // Der Text läuft bis in den Kameraschwenk hinein und wird vom Schwenk nach oben aus dem Bild geschoben.
-  // LAST: Größe der letzten Zeile am Ende des Schwenks (1 = ganz vorn, unten im Bild). Das Tempo passt sich der
-  // Textlänge an, damit die letzte Zeile bis dahin gut lesbar im unteren Bilddrittel steht (mindestens 40 px/s).
-  const TW = 1000, Y0 = 50, WB = 1240, K = (H - Y0) * TW / WB, LAST = 0.75, SPEED = [40, Infinity];
+  // Tempo passt sich der Textlänge an: Mittel aus zwei Vorgaben (mindestens 40 px/s):
+  //  schnell – der ganze Text ist bis zum Schwenk durchgelaufen, letzte Zeile auf Größe FAR (v26),
+  //  langsam – die letzte Zeile steht am Ende des Schwenks noch auf Größe LAST im unteren Bilddrittel (v27).
+  const TW = 1000, Y0 = 50, WB = 1240, K = (H - Y0) * TW / WB, FAR = 0.45, LAST = 0.75, SPEED = [40, Infinity];
   let tex = null, texKey = '';
   function buildCrawl(d) {
     const key = [d.episode, d.crawlTitle, d.crawl].join('|');
@@ -219,7 +220,9 @@ const Demo = (() => {
   }
   function crawl(t) {
     if (!tex || t < T.CRAWL[0] || t > T.PAN[1]) return;
-    const speed = clamp((tex.height + K * (1 / LAST - 1)) / (T.PAN[1] - T.CRAWL[0]), SPEED[0], SPEED[1]);
+    const fast = (tex.height + K * (1 / FAR - 1)) / (T.CRAWL[1] - T.CRAWL[0]);
+    const slow = (tex.height + K * (1 / LAST - 1)) / (T.PAN[1] - T.CRAWL[0]);
+    const speed = clamp((fast + slow) / 2, SPEED[0], SPEED[1]);
     const scroll = (t - T.CRAWL[0]) * speed - 10;
     const pan = panAt(t);
     for (let sy = Y0 + 4; sy < H; sy += 2) {

@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v28** | Lauftext-Tempo als Mittel aus v26 (schnell, bis zum Schwenk durchgelaufen) und v27 (langsam, letzte Zeile beim Schwenk unten). Handy (Touch, kürzere Bildschirmseite unter 600 px): Video füllt den ganzen Schirm quer. Android: beim Start Vollbild und Sperre auf Querformat, danach wieder frei. iPhone (kann weder Vollbild noch Sperre): hochkant gehalten wird das Video um 90° gedreht. Außerhalb des Videos zeigt das Handy quer gehalten „📱 Bitte das Handy hochkant halten.“; die Ausrichtung kommt vom Bildschirm, nicht vom Fenster, damit die Tastatur den Hinweis nicht auslöst | – |
 | **v27** | Lauftext rund ein Drittel langsamer: Er muss nicht mehr bis zum Ende des Flötenoutros ganz durchgelaufen sein, sondern läuft weiter in den Kameraschwenk hinein und wird vom Schwenk nach oben aus dem Bild geschoben (kein Ausblenden mehr). Die letzte Zeile steht beim Schwenk gut lesbar im unteren Bilddrittel. Der einfliegende Verstärker liegt vor dem Text. Übriger Zeitplan unverändert | – |
 | **v26** | Begrüßung „Hallo …!“ nimmt den selbst eingetragenen Namen, sobald eine Antwort mit Namen gespeichert ist (vorher blieb bei anonymen Einladungen „Hallo Du!“ stehen); ändert sich auch direkt nach dem Senden | – |
 | **v25** | Frist auf der Antwortseite: „Bitte melde dich / meldet euch bis zum …“ statt „Bitte antworte / antwortet bis …“ | Nur Daten: Gastgeber, Ende 02:00, Kartenlink, Antwortfrist 24.01.2027 |

@@ -9,9 +9,22 @@
   let key = null, invite = null, status = null;
 
   // ---------- Anzeige ----------
+  // Handy: Seite hochkant, Video quer im Vollbild (siehe CSS „Handy“)
+  const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  document.documentElement.classList.toggle('phone', PHONE);
+  // Ausrichtung vom Bildschirm, nicht vom Fenster: die Handytastatur macht das Fenster sonst „quer“
+  function orient() {
+    const t = screen.orientation && screen.orientation.type;
+    const land = t ? t.startsWith('landscape') : Math.abs(window.orientation || 0) === 90;
+    document.documentElement.classList.toggle('landscape', land);
+  }
+  orient();
+  screen.orientation?.addEventListener?.('change', orient);
+  window.addEventListener('orientationchange', orient);
   const SECTIONS = ['msg', 'start', 'stage', 'rsvp'];
   function show(id) {
     for (const s of SECTIONS) $(s).hidden = s !== id;
+    document.documentElement.classList.toggle('playing', id === 'stage');
     $('btn-infos').hidden = !invite || id === 'msg' || id === 'stage';
   }
   function message(text, retry = false) {
@@ -100,7 +113,24 @@
 
   // Musik liegt als vorab berechnete Datei vor; sie wird geladen, sobald der Startdialog erscheint
   const AUDIO = 'audio/demo.mp3?v=22';
+  // Handy: im Klick Vollbild anfordern und quer sperren (geht unter Android; iPhone kann beides nicht,
+  // dort dreht das CSS das Video quer, solange das Handy hochkant gehalten wird)
+  function goLandscape() {
+    if (!PHONE) return;
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: 'hide' })
+        .then(() => screen.orientation?.lock?.('landscape'))
+        .catch(() => {});
+    }
+  }
+  function leaveLandscape() {
+    try { screen.orientation?.unlock?.(); } catch (_) { /* nicht unterstützt */ }
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
   async function play(e) {
+    goLandscape();                     // muss direkt im Klick passieren, vor dem Warten auf den Ton
     Music.unlock();                    // im Klick: Ton freischalten (iPhone)
     Music.preload(AUDIO);
     const btn = e && e.currentTarget, label = btn ? btn.textContent : '';
@@ -113,7 +143,7 @@
   function endDemo() {
     Demo.stop();
     localStorage.setItem(seenStore(key), '1');
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    leaveLandscape();
     show('rsvp');
   }
 
