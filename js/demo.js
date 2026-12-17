@@ -513,13 +513,16 @@ const Demo = (() => {
 
   // Flugbahn: von oben über die Kamera hinweg in die Tiefe, dann auf den Verstärker ausrichten.
   // x, y, s: Bildschirmposition und Maßstab; ang: Richtung im Bild; yaw: Neigung in die Tiefe; roll: Rollen um die Längsachse
+  const FROM = 1.7;                // Länge des Anflugs (1 = bisherige Strecke)
   function shipAt(t) {
     const e = t - T.SHIP;
     if (t < T.BOOM + 0.5) {
-      // von außerhalb (oben links, hinter der Kamera) schnell herein, dann abbremsen
-      const k = 1 - Math.pow(1 - clamp(e / 5.2), 2.4);
-      const x = lerp(-W * 0.35, W * 0.27, k), y = lerp(-H * 0.7, H * 0.38, k) + Math.sin(t * 1.3) * 4 * k;
-      const s = lerp(4.2, 0.85, Math.pow(k, 0.6));
+      // von außerhalb (oben links, hinter der Kamera) herein: sanft anfahren, lang auslaufen (kein Ruck am Anfang)
+      const u = clamp(e / 5.2), sm = u * u * (3 - 2 * u);
+      const k = 1 - Math.pow(1 - sm, 1.6);
+      // Start weit genug draußen auf derselben Bahn, damit der Hals vom Rand her ins Bild gleitet statt aufzutauchen
+      const x = lerp(W * (0.27 - 0.62 * FROM), W * 0.27, k), y = lerp(H * (0.38 - 1.08 * FROM), H * 0.38, k) + Math.sin(t * 1.3) * 4 * k;
+      const s = lerp(4.2, 0.85, k);
       const target = ampPos(t);
       const travelAng = Math.atan2(H * 1.08, W * 0.62);
       const aimAng = Math.atan2(target.y - y, target.x - x);
