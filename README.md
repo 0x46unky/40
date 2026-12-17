@@ -16,11 +16,15 @@ Auch die Texte der Demo (Ort, Datum) stehen in der Datenbank (`b40_event`: `intr
 2. Eckdaten und Gäste nach `supabase/setup.example.sql` eintragen. Echte Daten nicht ins Repository,
    lokal ggf. als `supabase/setup.sql` speichern (steht in `.gitignore`).
 3. `select * from public.b40_links;` listet alle Links zum Verschicken.
+4. Link zur Gastgeber-Übersicht: `select 'https://0x46unky.github.io/40/admin.html#k=' || admin_key from public.b40_event;`
+   Der Link ist ein Generalschlüssel (alle Antworten und Gast-Links), nicht weitergeben. Neuer Schlüssel, falls er
+   doch in falsche Hände gerät: `update public.b40_event set admin_key = default where id = 1;`
 
 ## Lokal starten
 In diesem Ordner `python -m http.server 8000` und öffnen:
 - http://localhost:8000/?mock#k=test – Testdaten ohne Server (Gast mit 2 Personen; `#k=solo` für 1 Person)
 - http://localhost:8000/?mock&still=30#k=test – Standbild der Demo bei Sekunde 30
+- http://localhost:8000/admin.html?mock#k=admin – Gastgeber-Übersicht mit Testdaten
 - Erneut die Demo statt direkt der Antwort: im Browser `localStorage` leeren (`b40.seen.*`).
 
 ## Dateien
@@ -28,8 +32,9 @@ In diesem Ordner `python -m http.server 8000` und öffnen:
 |---|---|
 | `index.html`, `css/style.css` | Seite: Start, Demo, Antwort, Infos |
 | `js/config.js` | Supabase-Projekt und öffentlicher Schlüssel |
-| `js/api.js` | RPC-Aufrufe, Testmodus `?mock` |
+| `js/api.js` | RPC-Aufrufe (`invite`, `answer`, `overview`), Testmodus `?mock` |
 | `js/app.js` | Ablauf, Antwort, Infos, Kalendereintrag |
+| `admin.html`, `js/admin.js` | Gastgeber-Übersicht: Antworten, Summen, Links kopieren |
 | `js/demo.js` | Demo: Sterne, die 40, Lauftext, Verstärker, Gitarren-Raumschiff, Explosion |
 | `js/music.js` | Soundtrack (WebAudio) und Zeitplan der Demo (`Music.T`) |
 | `supabase/schema.sql` | Tabellen, Funktionen, Rechte |

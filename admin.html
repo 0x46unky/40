@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Gastgeber-Übersicht</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <h1 class="logo">4<span>0</span> <small>Gastgeber</small></h1>
+    <div class="row tight">
+      <button type="button" id="btn-reload" class="key-btn" hidden>↻ Aktualisieren</button>
+      <button type="button" id="btn-lock" class="key-btn" hidden>🔒 Sperren</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Schlüssel eingeben. Er bleibt nur im Speicher dieser Seite, nicht im Browser gespeichert. -->
+    <section id="login" class="card center" hidden>
+      <h2>Gastgeber-Übersicht</h2>
+      <p class="muted">Admin-Link öffnen oder hier einfügen. Der Schlüssel wird nicht gespeichert:
+        nach Neuladen, Schließen oder „Sperren“ muss er neu eingegeben werden.</p>
+      <form id="login-form" class="login">
+        <input id="login-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Admin-Link oder Schlüssel" aria-label="Admin-Link oder Schlüssel">
+        <button type="submit" class="primary">Öffnen</button>
+      </form>
+      <p id="login-error" class="status error" aria-live="polite"></p>
+    </section>
+
+    <section id="msg" class="card center">
+      <p id="msg-text">Wird geladen …</p>
+    </section>
+
+    <section id="overview" hidden>
+      <p id="o-event" class="when"></p>
+
+      <div class="tiles" role="group" aria-label="Filter">
+        <button type="button" class="tile" data-filter="all"><b id="s-all"></b><span>Eingeladen</span><small id="s-all-p"></small></button>
+        <button type="button" class="tile yes" data-filter="yes"><b id="s-yes"></b><span>✅ Zusagen</span><small id="s-yes-p"></small></button>
+        <button type="button" class="tile maybe" data-filter="maybe"><b id="s-maybe"></b><span>🤔 Unsicher</span><small id="s-maybe-p"></small></button>
+        <button type="button" class="tile no" data-filter="no"><b id="s-no"></b><span>❌ Absagen</span><small id="s-no-p"></small></button>
+        <button type="button" class="tile open" data-filter="open"><b id="s-open"></b><span>⏳ Offen</span><small id="s-open-p"></small></button>
+      </div>
+
+      <div class="toolbar">
+        <p id="o-filter" class="muted small"></p>
+        <button type="button" id="btn-copy-all" class="key-btn">🔗 Links kopieren</button>
+      </div>
+      <p id="o-status" class="status" aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table class="guests">
+          <thead>
+            <tr><th>Gast</th><th>Antwort</th><th>Pers.</th><th>Nachricht</th><th>Aufgerufen</th><th><span class="sr">Link</span></th></tr>
+          </thead>
+          <tbody id="o-rows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Personen: zugesagt / höchstens. Gesperrte Links zählen nicht mit.</p>
+    </section>
+  </main>
+
+  <footer>v8</footer>
+
+  <script src="js/config.js?v=8"></script>
+  <script src="js/api.js?v=8"></script>
+  <script src="js/admin.js?v=8"></script>
+</body>
+</html>

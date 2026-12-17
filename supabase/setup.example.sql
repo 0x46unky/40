@@ -34,5 +34,6 @@ select public.b40_add_guest('Markus', 1);
 -- Neuen Link für einen Gast:  update public.b40_guests set key = translate(rtrim(encode(decode(replace(gen_random_uuid()::text, '-', ''), 'hex'), 'base64'), '='), '+/', '-_') where name = 'Markus';
 -- Gast löschen (mit Antwort): delete from public.b40_guests where name = 'Markus';
 -- Antworten ansehen:          select g.name, r.* from public.b40_guests g left join public.b40_rsvp r on r.guest_id = g.id;
--- Link zur Gastgeber-Übersicht (später, admin.html):
+-- Link zur Gastgeber-Übersicht (admin.html):
 --                             select 'https://0x46unky.github.io/40/admin.html#k=' || admin_key from public.b40_event;
+-- Neuer Admin-Schlüssel (alter Link ungültig): update public.b40_event set admin_key = default where id = 1;

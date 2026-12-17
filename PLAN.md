@@ -78,7 +78,9 @@ bei vielen Fehlversuchen möglich.
 
 ## Gastgeber-Seite
 `admin.html#k=<Admin-Schlüssel>`: Tabelle aller Gäste mit Antwort, Personen, Nachricht und Summen
-(kommen / unsicher / abgesagt / offen); Knopf „Links kopieren“ zum Verschicken.
+(kommen / unsicher / abgesagt / offen); Knopf „Links kopieren“ zum Verschicken (umgesetzt in v8).
+Der Admin-Schlüssel wird nicht im Browser gespeichert und gleich aus der Adresszeile entfernt.
+Achtung: Der Admin-Link ist ein Generalschlüssel, die Übersicht enthält auch alle Gast-Links.
 Gäste anlegen zunächst per SQL-Schnipsel (`supabase/guests.sql`, nicht im Repo, steht in `.gitignore`),
 später ggf. direkt auf der Admin-Seite.
 
@@ -101,7 +103,7 @@ README.md, CHANGELOG.md (Versionen vN, Git-Tags vN)
 2. ✅ `schema.sql` eingespielt, 50 Platzhalter-Gäste „Gast 01“–„Gast 50“ (Namen und Personenzahl folgen).
 3. ✅ Ablauf und Dialoge mit Platzhalter-Demo (v1): Schlüssel → Antwortkarte → Infos → speichern/ändern.
 4. ✅ Demo im Stil eines Weltraum-Film-Intros mit eigenem Orchester-Soundtrack (v2); Texte aus der Datenbank.
-5. Admin-Übersicht.
+5. ✅ Admin-Übersicht (v8).
 6. Test auf Handy und PC (Ton, Hochformat, Vollbild, langsames Netz, ungültiger Link).
 7. Echte Daten eintragen, Gästeliste anlegen, Links erzeugen und verschicken.
 
@@ -109,7 +111,7 @@ README.md, CHANGELOG.md (Versionen vN, Git-Tags vN)
 - Namen und Personenzahl für „Gast 01“–„Gast 50“ eintragen (Zuordnung folgt).
 - Infos für den Infos-Knopf: Uhrzeit, Adresse, Kartenlink, Antwortfrist, weitere Hinweise.
 - Test-Antworten bei „Gast 01“ und „Gast 02“ zurücksetzen (Links wurden zum Testen verwendet).
-- Admin-Übersicht bauen (Schritt 5), Test auf echten Handys (Schritt 6).
+- Test auf echten Handys (Schritt 6).
 
 ## Offene Ideen
 **Demo**
