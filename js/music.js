@@ -217,9 +217,28 @@ const Music = (() => {
     g.gain.setValueAtTime(0.13 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
     n.connect(hp); hp.connect(g); out(g, 0.8, 0.45);
   }
-  /** Wirbel auf der kleinen Trommel: dichter als snareRoll, mit Crescendo */
-  function buzzRoll(t, dur, v0, v1) {
-    for (let x = 0; x < dur; x += 0.036) snare(t + x, v0 + (v1 - v0) * Math.pow(x / dur, 1.4));
+  /** Schlag mit Vorschlag (Flam): leiser Vorschlag knapp davor */
+  function flam(t, v = 1) { snare(t - 0.028, v * 0.35); snare(t, v); }
+  /** kurzer Wirbel mit gleichbleibender Lautstärke (kein Crescendo), z. B. Fünfer- oder Siebener-Wirbel */
+  function shortRoll(t, dur, v) {
+    for (let x = 0; x < dur - 0.01; x += 0.038) snare(t + x, v * (0.9 + 0.1 * Math.sin(x * 97)));
+  }
+  /**
+   * Einwurf der Marschtrommel am Phrasenende über Schlag 2–3 (t = Schlag 2), landet auf der nächsten Eins.
+   * kind: 'small' – Sechzehntel auf 2, Akzent auf 3, kurzer Wirbel in die Eins
+   *       'big'   – Flam auf 2 mit Sechzehnteln, Wirbel über die erste Hälfte von 3, Akzent auf 3+, Auftakt
+   *       'end'   – Schlussfigur ohne Wirbel: Flam auf 2, Achtel, Flam auf 3
+   */
+  function drumFill(t, kind) {
+    const t3 = t + B;
+    if (kind === 'end') { flam(t, 0.8); snare(t + B / 2, 0.45); flam(t3, 0.9); return; }
+    flam(t, kind === 'big' ? 0.95 : 0.8);
+    snare(t + B / 4, 0.35); snare(t + B / 2, 0.5); snare(t + 3 * B / 4, 0.35);
+    if (kind === 'big') {
+      shortRoll(t3, B / 2, 0.36); snare(t3 + B / 2, 0.95); snare(t3 + 3 * B / 4, 0.55);
+    } else {
+      snare(t3, 0.75); shortRoll(t3 + B / 2, B / 2, 0.32);
+    }
   }
   /** anschwellendes Becken vor einem Einsatz */
   function swell(t, dur, v = 1) {
@@ -378,10 +397,10 @@ const Music = (() => {
           add(at(bar0 + i, beat), t => notes.forEach(n => trombone(t, n, B * 0.32, full ? 0.4 : 0.35)));
         }
         if (ch.length > 1) add(at(bar0 + i, ch[1][0]), t => tuba(t, ch[1][2] + tr - 12, B * 0.85, 0.9));
-        // Kleine Trommel: in den Phrasentakten „ta-ta“ auf 2 und 3, am Ende jeder Phrase (jeder 2. Takt) ein Wirbel
-        // über Schlag 2–3 mit Crescendo bis zum Beckenschlag auf der nächsten Eins
+        // Kleine Trommel: in den Phrasentakten „ta-ta“ auf 2 und 3, am Ende jeder Phrase (jeder 2. Takt) ein
+        // rhythmischer Einwurf (Sechzehntel, Akzente, kurze Wirbel), vor der hohen dritten Phrase der größte
         if (i % 2 === 0) add(at(bar0 + i, 1), t => { snare(t, 0.5); snare(t + B, 0.55); });
-        else add(at(bar0 + i, 1), t => buzzRoll(t, 2 * B - 0.03, 0.2, i === HB_CH.length - 1 ? 1.1 : 1.3));
+        else add(at(bar0 + i, 1), t => drumFill(t, i === HB_CH.length - 1 ? 'end' : i === 3 ? 'big' : 'small'));
         // Becken: auf jeder Eins ein kurzes Marschbecken, zu Beginn jeder Phrase ein voller Beckenschlag
         add(at(bar0 + i), t => i % 2 === 0 ? crash(t, i === 4 ? 1.6 : i === 0 ? 1.4 : 1.2) : clash(t, 0.9));
         add(at(bar0 + i, 2), t => clash(t, 0.5));

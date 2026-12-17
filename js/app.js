@@ -112,7 +112,7 @@
   }
 
   // Musik liegt als vorab berechnete Datei vor; sie wird geladen, sobald der Startdialog erscheint
-  const AUDIO = 'audio/demo.mp3?v=30';
+  const AUDIO = 'audio/demo.mp3?v=31';
   // Handy: im Klick Vollbild anfordern und quer sperren (geht unter Android; iPhone kann beides nicht,
   // dort dreht das CSS das Video quer, solange das Handy hochkant gehalten wird)
   function goLandscape() {
