@@ -18,6 +18,7 @@
   function message(text) { $('msg-text').textContent = text; show('msg'); }
   function login(error = '') {
     adminKey = null; data = null;
+    if ($('message').open) $('message').close();
     $('o-rows').textContent = '';
     $('login-key').value = '';
     $('login-error').textContent = error;
@@ -151,13 +152,24 @@
 
     const people = g.status === 'yes' || g.status === 'maybe' ? `${g.people} / ${g.max_people}` : `– / ${g.max_people}`;
     tr.append(el('td', 'num', people));
-    tr.append(el('td', 'msg-cell', g.message || ''));
+    // Nachricht: am PC als Text, auf dem Handy als Knopf, der sie in einem Dialog öffnet
+    const msg = el('td', 'msg-cell');
+    if (g.message) {
+      msg.append(el('span', 'msg-text', g.message));
+      const b = el('button', 'key-btn icon msg-btn', '💬');
+      b.type = 'button';
+      b.title = `Nachricht von ${label(g)}`;
+      b.setAttribute('aria-label', b.title);
+      b.addEventListener('click', () => showMessage(g));
+      msg.append(b);
+    }
+    tr.append(msg);
 
-    const seen = el('td', 'small');
+    const seen = el('td', 'seen small');
     if (g.opened_at) {
-      seen.textContent = stamp(g.opened_at);
-      if (g.seen_at && g.seen_at !== g.opened_at) seen.append(el('div', 'muted', 'zuletzt ' + stamp(g.seen_at)));
-    } else seen.append(el('span', 'muted', 'nie'));
+      seen.append(el('span', 'first', stamp(g.opened_at)));
+      if (g.seen_at && g.seen_at !== g.opened_at) seen.append(el('span', 'last muted', 'zuletzt ' + stamp(g.seen_at)));
+    } else seen.append(el('span', 'never muted', 'nie'));
     tr.append(seen);
 
     const act = el('td', 'act');
@@ -171,6 +183,13 @@
     }
     tr.append(act);
     return tr;
+  }
+
+  function showMessage(g) {
+    $('m-title').textContent = label(g);
+    $('m-meta').textContent = g.status ? STATUS[groupOf(g)] + (g.updated_at ? ' · ' + stamp(g.updated_at) : '') : '';
+    $('m-text').textContent = g.message;
+    $('message').showModal();
   }
 
   // ---------- Kopieren ----------
@@ -216,6 +235,8 @@
   $('btn-copy-all').addEventListener('click', copyAll);
   $('btn-reload').addEventListener('click', () => { if (adminKey) load(adminKey); });
   $('btn-lock').addEventListener('click', () => login());
+  $('m-close').addEventListener('click', () => $('message').close());
+  $('message').addEventListener('click', e => { if (e.target === $('message')) $('message').close(); });
   // Neuen Admin-Link in dieselbe Seite einfügen
   window.addEventListener('hashchange', () => {
     const k = takeKeyFromHash();

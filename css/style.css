@@ -138,6 +138,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .guests .num { white-space: nowrap; text-align: center; }
 .guests .state { white-space: nowrap; }
 .guests .msg-cell { min-width: 12rem; white-space: pre-line; }
+.guests .msg-btn { display: none; }
+.guests .seen span { display: block; white-space: nowrap; }
+#m-meta { margin: -.6rem 0 .8rem; }
+#m-text { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
 .guests .act { text-align: right; }
 .guests tr.g-blocked td { opacity: .5; }
 .badge { display: inline-block; padding: .1rem .45rem; border-radius: 6px; background: var(--key); font-size: .85rem; }
@@ -149,7 +153,28 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 @media (max-width: 40rem) {
   .tiles { grid-template-columns: repeat(3, 1fr); }
   .tile b { font-size: 1.4rem; }
-  .guests .msg-cell { min-width: 9rem; }
+  /* Tabelle als zweizeilige Liste: Name | Antwort | Personen, darunter Aufruf | Nachricht | Link */
+  .table-wrap { overflow: visible; }
+  .guests, .guests tbody { display: block; }
+  .guests thead { display: none; }
+  .guests tr { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: .25rem .5rem;
+    grid-template-areas: "name name state num" "seen seen msg act"; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+  .guests tbody tr:last-child { border-bottom: 0; }
+  .guests td { padding: 0; border: 0; }
+  .guests td.name { grid-area: name; font-weight: 600; overflow-wrap: anywhere; }
+  .guests td.state { grid-area: state; text-align: right; }
+  .guests td.state .small { font-size: .7rem; }
+  .guests td.num { grid-area: num; min-width: 2.6rem; text-align: right; }
+  .guests td.seen { grid-area: seen; }
+  .guests td.msg-cell { grid-area: msg; min-width: 0; }
+  .guests td.act { grid-area: act; }
+  .guests .msg-text { display: none; }
+  .guests .msg-btn { display: inline-block; }
+  .guests .seen span { display: inline; }
+  .guests .seen .first::before { content: "👁 "; }
+  .guests .seen .never::before { content: "👁 "; }
+  .guests .seen .last::before { content: " · "; }
+  .guests td[colspan] { grid-column: 1 / -1; }
   .admin .topbar { padding: .5rem .7rem; }
   .admin .topbar .key-btn { padding: .4rem .6rem; font-size: .85rem; }
   .logo small { display: none; }
