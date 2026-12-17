@@ -129,7 +129,6 @@
 
   function fillRsvp() {
     const ev = invite.event, r = invite.rsvp;
-    $('rsvp-name').textContent = invite.name;
     const pl = plural();
     $('rsvp-lead').textContent = ev.host
       ? `${ev.host} wird 40 – und ${pl ? 'ihr seid' : 'du bist'} eingeladen!`
@@ -163,6 +162,8 @@
     no: (n, p) => `Schade${comma(n)}! Danke, dass ${p ? 'ihr' : 'du'} Bescheid ${p ? 'gebt' : 'gibst'}.`,
   };
   function showSaved(r) {
+    // Begrüßung mit dem selbst eingetragenen Namen, sobald es einen gibt (anonyme Einladung heißt sonst „Du“)
+    $('rsvp-name').textContent = r && r.name && !isAnon(r.name) ? r.name : invite.name;
     const el = $('rsvp-status');
     el.className = 'status ok';
     const n = $('f-name').value.trim() || (anon() ? '' : invite.name);
