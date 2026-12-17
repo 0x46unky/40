@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v13** | Schriftzug „AGING WARS“ näher am klassischen Weltraum-Filmlogo: runde, breite Blockbuchstaben dicht an dicht mit verschmelzenden Umrissen, spitzes A ohne Querbalken, lang auslaufender Balken links unten an „AGING“ und rechts oben aus dem S von „WARS“; scharf auch bildfüllend (einmal in hoher Auflösung gezeichnet) | – |
 | **v12** | Statt der großen „40“ erscheint mit der Fanfare der Schriftzug „AGING WARS“: zwei gleich breite Zeilen in eigener Blockschrift (A ohne Querbalken), gelb umrandet, schrumpft wie bisher in die Tiefe | – |
 | **v11** | „40“ in der Titelzeile einfarbig (Türkis wie bisher die 0), auf Einladung und Gastgeber-Seite | – |
 | **v10** | Gastgeber-Übersicht auf dem Handy: statt breiter Tabelle zwei Zeilen je Gast (Name mit mehr Platz, Antwort, Personen; darunter Aufruf, 💬 und 🔗). Nachrichten auf dem Handy über den Knopf 💬 in einem eigenen Fenster, am PC weiter als Text in der Tabelle | – |
