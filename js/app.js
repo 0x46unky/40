@@ -187,7 +187,7 @@
   const anon = () => isAnon(invite.name);
   const comma = n => n ? ', ' + n : '';
   const THANKS = {
-    yes: (n, p) => `Super${comma(n)} – ich freue mich auf ${p ? 'euch' : 'dich'}!`,
+    yes: (n, p) => `Stark${comma(n)} – ich freue mich auf ${p ? 'euch' : 'dich'}!`,
     maybe: (n, p) => `Alles klar${comma(n)}. ${p ? 'Sagt' : 'Sag'} Bescheid, sobald ${p ? 'ihr es wisst' : 'du es weißt'}.`,
     no: (n, p) => `Schade${comma(n)}! Danke, dass ${p ? 'ihr' : 'du'} Bescheid ${p ? 'gebt' : 'gibst'}.`,
   };
