@@ -80,7 +80,7 @@ const Demo = (() => {
   // gezeichnet wird sie zweimal (breit in Gelb, schmaler in Schwarz), so verschmelzen die Umrisse benachbarter
   // Buchstaben. Oben und unten wird gerade abgeschnitten. Einmal auf ein eigenes Canvas gezeichnet, dann nur skaliert.
   const LH = 100, LS = 26, LO = 5, LLEAD = 22, LEXT = 56;   // Höhe, Strichstärke, Umriss, Zeilenabstand, Auslauf
-  const LROUND = 44;                                        // Rundung, mit der der Auslauf ins A übergeht
+  const LROUND = 36;                                        // Rundung, mit der der Auslauf ins A übergeht
   const LGAP = LO;                                          // Abstand der schwarzen Flächen = eine Umrissbreite
   const C = LS / 2, TOP = C, BOT = LH - C, MID = LH / 2;
   // Buchstaben als Mittellinien; (P, x, w) zeichnet in den Pfad P ab x mit Breite w
@@ -129,17 +129,14 @@ const Demo = (() => {
       [...l.word].forEach((ch, i) => {
         const gl = GLYPHS[ch], w = gl.w * k, last = i === l.word.length - 1;
         const Q = new Path2D();
-        gl.d(Q, x, w);
-        P0.addPath(Q, new DOMMatrix([1, 0, 0, 1, 0, y0]));
-        if (i === 0 && l.lead) {
-          // Auslauf unten, rund in das linke Bein des A übergehend: ein zweiter Strich mit Bogen füllt die Innenecke
-          // zwischen Balken und Bein aus (Hohlkehle), Balken und Bein selbst bleiben wie sie sind
-          const E = new Path2D(), foot = [x + C, LH + LS], apex = [x + w / 2, -LS * 0.6];
+        if (i === 0 && l.lead && ch === 'A') {
+          // Auslauf unten und linkes Bein des A als ein Strich: der Balken biegt im Bogen in das Bein ein,
+          // so sind Innenecke (oben) und Außenecke (unten) gerundet; das rechte Bein bleibt wie es ist
+          const foot = [x + C, LH + LS], apex = [x + w / 2, -LS * 0.6], foot2 = [x + w - C, LH + LS];
           const xi = foot[0] + (foot[1] - BOT) / (foot[1] - apex[1]) * (apex[0] - foot[0]);
-          E.moveTo(C, BOT); E.lineTo(x + C, BOT);
-          E.moveTo(C, BOT); E.arcTo(xi, BOT, apex[0], apex[1], LROUND); E.lineTo(apex[0], apex[1]);
-          P0.addPath(E, new DOMMatrix([1, 0, 0, 1, 0, y0]));
-        }
+          Q.moveTo(C, BOT); Q.arcTo(xi, BOT, apex[0], apex[1], LROUND); Q.lineTo(apex[0], apex[1]); Q.lineTo(foot2[0], foot2[1]);
+        } else gl.d(Q, x, w);
+        P0.addPath(Q, new DOMMatrix([1, 0, 0, 1, 0, y0]));
         if (last && l.tail) { const E = new Path2D(); E.moveTo(x + w - C, TOP); E.lineTo(LOGO_W - C, TOP); P0.addPath(E, new DOMMatrix([1, 0, 0, 1, 0, y0])); }
         x += w + LGAP;
       });
