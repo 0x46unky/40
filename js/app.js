@@ -74,7 +74,7 @@
     }
     if (localStorage.getItem(seenStore(key))) show('rsvp');
     else {
-      $('start-name').textContent = invite.name;
+      $('start-name').textContent = anon() ? (plural() ? 'euch' : 'dich') : invite.name;
       show('start');
     }
   }
@@ -130,7 +130,9 @@
       : { yes: 'Ich komme', maybe: 'Weiß noch nicht', no: 'Kann leider nicht' };
     for (const b of document.querySelectorAll('.choice')) b.querySelector('span').textContent = LABELS[b.dataset.status];
     $('rsvp-when').textContent = whenLine(ev);
-    $('f-name').value = r && r.name ? r.name : invite.name;
+    // Anonyme Einladung („Du“/„Ihr“): Namensfeld leer und optional, nicht mit „Du“ vorausfüllen
+    $('f-name').value = r && r.name && !isAnon(r.name) ? r.name : anon() ? '' : invite.name;
+    $('f-name').placeholder = anon() ? 'optional' : '';
     $('f-message').value = r ? r.message || '' : '';
     const sel = $('f-people');
     sel.textContent = '';
@@ -143,15 +145,20 @@
 
   // Einladung für mehrere Personen (Paar, Familie): „ihr“ statt „du“
   const plural = () => invite.max_people > 1;
+  // Anonyme Einladung: Gast heißt in der Datenbank nur „Du“ (oder „Ihr“), zuordnen lässt er sich über die Nummer
+  const isAnon = n => /^(du|ihr)$/i.test(String(n || '').trim());
+  const anon = () => isAnon(invite.name);
+  const comma = n => n ? ', ' + n : '';
   const THANKS = {
-    yes: (n, p) => `Super, ${n} – wir freuen uns auf ${p ? 'euch' : 'dich'}!`,
-    maybe: (n, p) => `Alles klar, ${n}. ${p ? 'Sagt' : 'Sag'} Bescheid, sobald ${p ? 'ihr es wisst' : 'du es weißt'}.`,
-    no: (n, p) => `Schade, ${n}! Danke, dass ${p ? 'ihr' : 'du'} Bescheid ${p ? 'gebt' : 'gibst'}.`,
+    yes: (n, p) => `Super${comma(n)} – wir freuen uns auf ${p ? 'euch' : 'dich'}!`,
+    maybe: (n, p) => `Alles klar${comma(n)}. ${p ? 'Sagt' : 'Sag'} Bescheid, sobald ${p ? 'ihr es wisst' : 'du es weißt'}.`,
+    no: (n, p) => `Schade${comma(n)}! Danke, dass ${p ? 'ihr' : 'du'} Bescheid ${p ? 'gebt' : 'gibst'}.`,
   };
   function showSaved(r) {
     const el = $('rsvp-status');
     el.className = 'status ok';
-    el.textContent = r ? THANKS[r.status]($('f-name').value.trim() || invite.name, plural()) : '';
+    const n = $('f-name').value.trim() || (anon() ? '' : invite.name);
+    el.textContent = r ? THANKS[r.status](isAnon(n) ? '' : n, plural()) : '';
     $('btn-send').textContent = r ? 'Antwort ändern' : 'Antwort senden';
   }
 

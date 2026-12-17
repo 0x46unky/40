@@ -108,9 +108,11 @@ README.md, CHANGELOG.md (Versionen vN, Git-Tags vN)
 7. Echte Daten eintragen, Gästeliste anlegen, Links erzeugen und verschicken.
 
 ## Offen vor dem Verschicken
-- Namen und Personenzahl für „Gast 01“–„Gast 50“ eintragen (Zuordnung folgt).
+- `schema.sql` für v9 ausführen (Nummern G1–G50, alle Gäste heißen „Du“).
+- Personenzahl je Gast eintragen (`update public.b40_guests set max_people = 2 where nr = 1;`), für Paare/Familien
+  ggf. Anrede „Ihr“. Zuordnung Nummer → Person nur in der eigenen Liste, nicht in Datenbank oder Repository.
 - Infos für den Infos-Knopf: Uhrzeit, Adresse, Kartenlink, Antwortfrist, weitere Hinweise.
-- Test-Antworten bei „Gast 01“ und „Gast 02“ zurücksetzen (Links wurden zum Testen verwendet).
+- Test-Antworten bei G1 und G2 (früher „Gast 01“/„Gast 02“) zurücksetzen (Links wurden zum Testen verwendet).
 - Test auf echten Handys (Schritt 6).
 
 ## Offene Ideen

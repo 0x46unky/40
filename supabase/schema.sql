@@ -35,8 +35,10 @@ create table if not exists public.b40_event (
 insert into public.b40_event (id) values (1) on conflict (id) do nothing;
 
 -- Gäste: ein Eintrag je Link (Person oder Haushalt).
+-- Anonym: name = 'Du' (oder 'Ihr'), zuordnen über die Nummer nr (G1, G2, …) und eine eigene Liste außerhalb der Datenbank.
 create table if not exists public.b40_guests (
   id          uuid primary key default gen_random_uuid(),
+  nr          int,                               -- laufende Nummer, angezeigt als G1, G2, …
   key         text not null unique default translate(rtrim(encode(decode(replace(gen_random_uuid()::text, '-', ''), 'hex'), 'base64'), '='), '+/', '-_'),
   name        text not null check (length(name) between 1 and 80),
   max_people  int not null default 1 check (max_people between 1 and 20),
@@ -56,6 +58,19 @@ create table if not exists public.b40_rsvp (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+-- ---------- Umstellung v9: Nummer je Gast, Platzhalternamen „Gast 01“ … → „Du“ ----------
+alter table public.b40_guests add column if not exists nr int;
+-- Nummer aus „Gast 01“ … übernehmen (passt zur eigenen Liste), übrige Gäste nach Anlagezeit hinten anhängen
+update public.b40_guests set nr = substring(name from '^Gast (\d+)$')::int
+  where nr is null and name ~ '^Gast \d+$';
+update public.b40_guests g set nr = x.nr
+  from (select id, (select coalesce(max(nr), 0) from public.b40_guests)
+                   + row_number() over (order by created_at, name) as nr
+        from public.b40_guests where nr is null) x
+  where g.id = x.id;
+create unique index if not exists b40_guests_nr on public.b40_guests (nr);
+update public.b40_guests set name = 'Du' where name ~ '^Gast \d+$';
 
 alter table public.b40_event  enable row level security;
 alter table public.b40_guests enable row level security;
@@ -146,29 +161,39 @@ begin
     'event', public.b40_event_json(),
     'guests', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'name', g.name, 'key', g.key, 'max_people', g.max_people, 'active', g.active,
+        'nr', g.nr, 'name', g.name, 'key', g.key, 'max_people', g.max_people, 'active', g.active,
         'opened_at', g.opened_at, 'seen_at', g.seen_at,
         'status', r.status, 'people', r.people, 'answer_name', r.name, 'message', r.message,
-        'updated_at', r.updated_at) order by g.name)
+        'updated_at', r.updated_at) order by g.nr nulls last, g.name)
       from public.b40_guests g left join public.b40_rsvp r on r.guest_id = g.id), '[]'::jsonb));
 end;
 $$;
 
 -- ---------- Nur im SQL-Editor ----------
 
--- Gast anlegen, gibt den persönlichen Link zurück. Beispiel: select public.b40_add_guest('Anna & Tom', 2);
-create or replace function public.b40_add_guest(p_name text, p_max_people int default 1)
+-- Gast anlegen mit der nächsten Nummer, gibt „G51: <Link>“ zurück.
+-- Beispiele: select public.b40_add_guest();  select public.b40_add_guest('Du', 2);  select public.b40_add_guest('Markus');
+create or replace function public.b40_add_guest(p_name text default 'Du', p_max_people int default 1)
 returns text
-language sql security definer set search_path = ''
+language plpgsql security definer set search_path = ''
 as $$
-  insert into public.b40_guests (name, max_people) values (trim(p_name), p_max_people)
-  returning 'https://0x46unky.github.io/40/#k=' || key;
+declare
+  n int;
+  k text;
+begin
+  select coalesce(max(nr), 0) + 1 into n from public.b40_guests;
+  insert into public.b40_guests (nr, name, max_people)
+  values (n, coalesce(nullif(trim(p_name), ''), 'Du'), p_max_people)
+  returning key into k;
+  return 'G' || n || ': https://0x46unky.github.io/40/#k=' || k;
+end;
 $$;
 
--- Alle Links auflisten: select name, link from public.b40_links;
-create or replace view public.b40_links with (security_invoker = true) as
-  select name, max_people, active, 'https://0x46unky.github.io/40/#k=' || key as link
-  from public.b40_guests order by name;
+-- Alle Links auflisten: select * from public.b40_links;
+drop view if exists public.b40_links;
+create view public.b40_links with (security_invoker = true) as
+  select 'G' || nr as nr, name, max_people, active, 'https://0x46unky.github.io/40/#k=' || key as link
+  from public.b40_guests order by b40_guests.nr nulls last, name;
 revoke all on public.b40_links from anon, authenticated;
 
 -- ---------- Rechte ----------

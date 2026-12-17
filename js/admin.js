@@ -71,6 +71,12 @@
   };
   const sum = (list, f) => list.reduce((n, g) => n + (f(g) || 0), 0);
   const groupOf = g => !g.active ? 'blocked' : g.status || 'open';
+  // Anonyme Gäste heißen in der Datenbank „Du“ (oder „Ihr“); angezeigt wird dann der selbst eingetragene Name
+  const isAnon = n => /^(du|ihr)$/i.test(String(n || '').trim());
+  const ownName = g => g.answer_name && !isAnon(g.answer_name) ? g.answer_name.trim() : '';
+  const shownName = g => ownName(g) || g.name;
+  const nrOf = g => g.nr != null ? 'G' + g.nr : '';
+  const label = g => [nrOf(g), shownName(g)].filter(Boolean).join(': ');
 
   function guestLink(g) {
     const base = location.origin + location.pathname.replace(/admin\.html$/, '');
@@ -133,8 +139,9 @@
     const tr = el('tr', 'g-' + grp);
 
     const name = el('td', 'name');
-    name.append(el('div', null, g.name));
-    if (g.answer_name && g.answer_name !== g.name) name.append(el('div', 'muted small', '„' + g.answer_name + '“'));
+    name.append(el('div', null, label(g)));
+    // Eingeladen unter einem Namen, geantwortet mit einem anderen: beides zeigen
+    if (ownName(g) && !isAnon(g.name) && ownName(g) !== g.name) name.append(el('div', 'muted small', 'eingeladen als ' + g.name));
     tr.append(name);
 
     const st = el('td', 'state');
@@ -157,9 +164,9 @@
     if (g.active) {
       const b = el('button', 'key-btn icon', '🔗');
       b.type = 'button';
-      b.title = `Link für ${g.name} kopieren`;
+      b.title = `Link für ${label(g)} kopieren`;
       b.setAttribute('aria-label', b.title);
-      b.addEventListener('click', () => copy(guestLink(g), `Link für ${g.name} kopiert.`));
+      b.addEventListener('click', () => copy(guestLink(g), `Link für ${label(g)} kopiert.`));
       act.append(b);
     }
     tr.append(act);
@@ -187,8 +194,12 @@
   }
   function copyAll() {
     const list = (data.guests || []).filter(g => g.active && FILTERS[filter].test(g));
-    const text = list.map(g => `${g.name}: ${guestLink(g)}`).join('\n');
-    copy(text, `${list.length} ${list.length === 1 ? 'Link' : 'Links'} kopiert (Name: Link, je Zeile).`);
+    // Je Zeile „G1: Link“, bei bekanntem Namen „G1: Link – Anna“
+    const text = list.map(g => {
+      const n = isAnon(shownName(g)) ? '' : ' – ' + shownName(g);
+      return `${nrOf(g) || g.name}: ${guestLink(g)}${nrOf(g) ? n : ''}`;
+    }).join('\n');
+    copy(text, `${list.length} ${list.length === 1 ? 'Link' : 'Links'} kopiert (je Zeile Nummer und Link).`);
   }
 
   // ---------- Ereignisse ----------

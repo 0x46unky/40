@@ -6,6 +6,8 @@ Die Daten liegen im selben Supabase-Projekt wie Gamefrens (Tabellen und Funktion
 
 ## Persönliche Links
 Jeder Gast (oder Haushalt) bekommt einen eigenen Link: `https://0x46unky.github.io/40/#k=<Schlüssel>`.
+Gäste sind anonym: In der Datenbank heißen sie „Du“ (oder „Ihr“) und haben eine Nummer G1, G2, … Wer zu welcher
+Nummer gehört, steht nur in der eigenen Liste. Trägt ein Gast beim Antworten einen Namen ein, zeigt die Übersicht ihn an.
 Die Seite schickt den Schlüssel an Supabase. Nur mit einem gültigen Schlüssel kommen Name, Datum, Ort und die
 bisherige Antwort zurück. **Im Repository stehen keine persönlichen Daten**, nur Code, Demo und Platzhalter.
 Der Teil hinter `#` geht nicht an GitHub, die Seite merkt sich den Schlüssel im Browser.
@@ -22,7 +24,7 @@ Auch die Texte der Demo (Ort, Datum) stehen in der Datenbank (`b40_event`: `intr
 
 ## Lokal starten
 In diesem Ordner `python -m http.server 8000` und öffnen:
-- http://localhost:8000/?mock#k=test – Testdaten ohne Server (Gast mit 2 Personen; `#k=solo` für 1 Person)
+- http://localhost:8000/?mock#k=test – Testdaten ohne Server (Gast mit 2 Personen; `#k=solo` für 1 Person, `#k=anonym` für einen anonymen Gast „Du“)
 - http://localhost:8000/?mock&still=30#k=test – Standbild der Demo bei Sekunde 30
 - http://localhost:8000/admin.html?mock#k=admin – Gastgeber-Übersicht mit Testdaten
 - Erneut die Demo statt direkt der Antwort: im Browser `localStorage` leeren (`b40.seen.*`).
