@@ -419,8 +419,15 @@ const Demo = (() => {
     [81, 740], [81, 764], [84, 776], [86, 786], [285, 786], [283, 776], [278, 764], [273, 746], [272, 734], [274, 716],
     [281, 698], [289, 680], [295, 662], [298, 644], [298, 626], [295, 614], [290, 605], [282, 600], [274, 603], [268, 612],
     [264, 624], [258, 636], [250, 646], [238, 653], [222, 657], [206, 652], [197, 640], [192, 628]]);
-  // Kopfplatte ebenfalls aus dem Foto (Sattel bei y = 185, Halsmitte x = 163.5), gleicher Maßstab wie der Korpus
-  const HK = PXK * TMK, H2M = ([x, y]) => [152 + (185 - y) * HK, (163.5 - x) * HK];
+  // Hals und Kopfplatte ebenfalls aus dem Foto, gleicher Maßstab wie der Korpus (Halsmitte dort x = 163.5)
+  const H2M = ([x, y]) => TM(PX([x + 1.5, y]));
+  // Hals: Breite am Sattel (y = 186) 43 px, am Korpus 54 px; Bünde und Punkte an den gemessenen Stellen
+  const NECK_L = [[143, 186], [142, 190], [141, 300], [140, 400], [138, 500], [137, 560], [137, 690]];
+  const NECK_R = [[184, 186], [185, 190], [187, 300], [188, 400], [190, 500], [191, 560], [191, 690]];
+  const edgeAt = (E, y) => { for (let i = 1; i < E.length; i++) if (y <= E[i][1]) { const [x0, y0] = E[i - 1], [x1, y1] = E[i]; return x0 + (x1 - x0) * (y - y0) / (y1 - y0); } return E[E.length - 1][0]; };
+  const FRETS = [228, 263, 296, 327, 356, 384, 410, 434, 457, 479, 499, 519, 537, 554, 570, 586, 601, 614, 627, 639, 651];
+  const DOTS = [[280, 163], [341, 163], [397, 163], [445, 163], [509, 153], [509, 174], [562, 163], [593, 163], [620, 163], [645, 163]];
+  const HEAD_TIP = H2M([187, 0]);
   const SHIP_HEAD = [[143, 185], [140, 180], [137, 175], [131, 170], [127, 165], [127, 150], [130, 145], [131, 140],
     [133, 135], [135, 130], [136, 125], [138, 120], [141, 110], [144, 100], [146, 90], [148, 85], [150, 80], [152, 70],
     [155, 60], [159, 50], [162, 40], [165, 30], [167, 20], [171, 10], [174, 5], [182, 0], [193, 0], [201, 5], [206, 10],
@@ -429,7 +436,7 @@ const Demo = (() => {
     [189, 150], [186, 160], [185, 170], [184, 185]].map(H2M);
   // Mechaniken: sechs auf der Bassseite (Höhe im Foto, Holzkante dort)
   const TUNERS = [[18, 168], [40, 162], [65, 154], [90, 146], [112, 141], [136, 133]];
-  const GUN3 = [[258, -8, -3], [-126, 116, 3], [-126, -116, 3]]; // Bugkanone, Flügelkanonen
+  const GUN3 = [[HEAD_TIP[0] + 33, HEAD_TIP[1], -3], [-126, 116, 3], [-126, -116, 3]]; // Bugkanone, Flügelkanonen
   const BUTTER = [255, 206, 108], BUTTER_SIDE = [222, 158, 70], MAPLE = [255, 226, 168], BOARD = [255, 236, 186],
     GUARD = [26, 24, 28], GUNMETAL = [88, 94, 116], WING = [40, 36, 44];
   const SHIP_MODEL = (() => {
@@ -449,15 +456,22 @@ const Demo = (() => {
     prism(m, RP(243, 275, 773, 932), -16, -14.2, CHROME, { bias: -2000 });
     for (const y of [850, 909]) prism(m, ring(8, 13, 13, 259, y).map(p => TM(PX(p))), -23, -16, [216, 216, 226], { bias: -3000 });
     prism(m, RP(255, 263, 794, 806), -22, -16, BLACK, { bias: -3000 });
-    // Ahornhals mit hellem Ahorngriffbrett, Bünden, schwarzen Punkten und leuchtenden Saiten
-    box(m, -60, 152, -9, 9, -9, 5, MAPLE, { bias: -500, z0: { min: 0.85 } });
+    // Ahornhals mit hellem Ahorngriffbrett nach Foto: verjüngt zum Sattel, 21 Bünde, schwarze Punkte, Sattel aus Knochen,
+    // dezent leuchtende Saiten vom Steg zum Sattel
+    const neckOut = (inset, y0, y1) => [...NECK_L.filter(([, y]) => y > y0 && y < y1).map(([x, y]) => [x + inset, y]),
+      [edgeAt(NECK_L, y1) + inset, y1], ...[[edgeAt(NECK_R, y1) - inset, y1]],
+      ...NECK_R.filter(([, y]) => y > y0 && y < y1).reverse().map(([x, y]) => [x - inset, y]),
+      [edgeAt(NECK_R, y0) - inset, y0], [edgeAt(NECK_L, y0) + inset, y0]].map(H2M);
+    prism(m, neckOut(0, 186, 690), -9, 5, MAPLE, { bias: -500, z0: { min: 0.85 } });
     const lines = [];
-    let fx = 150;
-    const frets = [];
-    for (let i = 0; i < 21; i++) { fx -= (210 / 21) * (1.32 - i * 0.03); frets.push(fx); lines.push([[fx, -7.5, -12.2], [fx, 7.5, -12.2], '#8f8a86', 1]); }
-    for (const i of [2, 4, 6, 8, 11, 14, 16, 18]) { const x = (frets[i] + frets[i + 1]) / 2; lines.push([[x - 0.9, 0, -12.3], [x + 0.9, 0, -12.3], '#1a1410', 2.6]); }
-    for (let k = 0; k < 6; k++) { const y = -6 + k * 2.4; lines.push([[-190, y, -20], [152, y, -12.6], 'rgba(225,240,255,.55)', 0.6]); }
-    box(m, -60, 150, -7.5, 7.5, -12, -9, BOARD, { bias: -4000, z0: { lines, min: 0.95 } });
+    for (const y of FRETS) lines.push([[...H2M([edgeAt(NECK_L, y) + 1, y]), -12.2], [...H2M([edgeAt(NECK_R, y) - 1, y]), -12.2], '#8f8a86', 1]);
+    for (const [y, x] of DOTS) lines.push([[...H2M([x, y - 2]), -12.3], [...H2M([x, y + 2]), -12.3], '#1a1410', 2.6]);
+    for (let k = 0; k < 6; k++) {
+      const a = H2M([138 + k * 10.8, 859]), b = H2M([150 + k * 5.8, 187]);
+      lines.push([[a[0], a[1], -20], [b[0], b[1], -12.6], 'rgba(225,240,255,.55)', 0.6]);
+    }
+    prism(m, neckOut(0.5, 188, 660), -12, -9, BOARD, { bias: -4000, z0: { lines, min: 0.95 } });
+    prism(m, neckOut(0, 185, 188), -13, -9, [250, 246, 232], { bias: -4000 });
     // Kopfplatte (sechs Mechaniken auf einer Seite) und Bugkanone
     prism(m, SHIP_HEAD, -8, 4, MAPLE, { bias: -500, z0: { min: 0.85 } });
     for (const [ty, edge] of TUNERS) {
@@ -467,8 +481,9 @@ const Demo = (() => {
       const [bx0, by0] = H2M([edge - 24, ty + 5]), [bx1, by1] = H2M([edge - 2, ty - 5]);
       box(m, Math.min(bx0, bx1), Math.max(bx0, bx1), Math.min(by0, by1), Math.max(by0, by1), -5, 1, [210, 210, 220], { bias: -600 });
     }
-    box(m, 224, 254, -11, -5, -6, 0, GUNMETAL, { bias: -600 });
-    box(m, 254, 259, -10, -6, -5, -1, [255, 80, 80], { z1: { emit: true }, z0: { emit: true }, bias: -600 });
+    const [tx, ty] = HEAD_TIP;
+    box(m, tx - 2, tx + 28, ty - 3, ty + 3, -6, 0, GUNMETAL, { bias: -600 });
+    box(m, tx + 28, tx + 33, ty - 2, ty + 2, -5, -1, [255, 80, 80], { z1: { emit: true }, z0: { emit: true }, bias: -600 });
     // gepfeilte Flügel mit Laserkanonen (schwarz wie das Schlagbrett, Kanten golden)
     for (const sgn of [1, -1]) {
       prism(m, [[-165, 62 * sgn], [-112, 62 * sgn], [-190, 118 * sgn], [-208, 112 * sgn]], 0, 6, WING, { bias: 400 });
