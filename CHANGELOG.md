@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v14** | Gastgeber-Übersicht: Kachel „Eingeladen“ entfällt, die vier Kacheln Zusagen, Unsicher, Absagen, Offen stehen auch auf dem Handy in einer Zeile. Zurück zu allen Gästen durch erneutes Antippen der gewählten Kachel; gesperrte Links stehen bei „Alle Gäste“ | – |
 | **v13** | Schriftzug „AGING WARS“ näher am klassischen Weltraum-Filmlogo: runde, breite Blockbuchstaben dicht an dicht mit verschmelzenden Umrissen, spitzes A ohne Querbalken, lang auslaufender Balken links unten an „AGING“ und rechts oben aus dem S von „WARS“; scharf auch bildfüllend (einmal in hoher Auflösung gezeichnet) | – |
 | **v12** | Statt der großen „40“ erscheint mit der Fanfare der Schriftzug „AGING WARS“: zwei gleich breite Zeilen in eigener Blockschrift (A ohne Querbalken), gelb umrandet, schrumpft wie bisher in die Tiefe | – |
 | **v11** | „40“ in der Titelzeile einfarbig (Türkis wie bisher die 0), auf Einladung und Gastgeber-Seite | – |

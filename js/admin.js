@@ -105,8 +105,6 @@
     const blocked = all.length - active.length;
     const notOpened = open.filter(g => !g.opened_at).length;
 
-    $('s-all').textContent = active.length;
-    $('s-all-p').textContent = `bis ${sum(active, g => g.max_people)} Pers.` + (blocked ? ` · ${blocked} gesperrt` : '');
     $('s-yes').textContent = sum(yes, g => g.people);
     $('s-yes-p').textContent = `Personen · ${yes.length} ${yes.length === 1 ? 'Einladung' : 'Einladungen'}`;
     $('s-maybe').textContent = maybe.length;
@@ -130,7 +128,9 @@
       td.colSpan = 6; tr.append(td); rows.append(tr);
     }
     const copyable = list.filter(g => g.active).length;
-    $('o-filter').textContent = `${FILTERS[filter].label}: ${list.length}`;
+    // Kachel nochmal antippen = wieder alle Gäste
+    $('o-filter').textContent = `${FILTERS[filter].label}: ${list.length}` +
+      (filter === 'all' ? (blocked ? ` (${blocked} gesperrt)` : '') : ' · nochmal tippen für alle');
     $('btn-copy-all').textContent = `🔗 ${copyable === 1 ? 'Link' : 'Links'} kopieren (${copyable})`;
     $('btn-copy-all').disabled = !copyable;
   }

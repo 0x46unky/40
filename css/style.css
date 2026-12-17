@@ -113,7 +113,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .center { text-align: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
 .tile { background: var(--panel); border: 2px solid var(--border); padding: .6rem .4rem; display: flex; flex-direction: column;
   align-items: center; gap: .1rem; text-align: center; }
 .tile b { font-size: 1.8rem; line-height: 1.1; }
@@ -128,6 +128,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: 1rem; }
 .toolbar p { margin: 0; }
 #o-status { margin: .3rem 0; }
+.toolbar .key-btn { white-space: nowrap; }
 
 .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
 .guests { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -150,8 +151,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .key-btn.icon { padding: .3rem .5rem; }
 
 @media (max-width: 40rem) {
-  .tiles { grid-template-columns: repeat(3, 1fr); }
-  .tile b { font-size: 1.4rem; }
+  .tiles { gap: .35rem; }
+  .tile { padding: .45rem .2rem; }
+  .tile b { font-size: 1.35rem; }
+  .tile span { font-size: .75rem; white-space: nowrap; }
+  .tile small { font-size: .65rem; line-height: 1.2; }
   /* Tabelle als zweizeilige Liste: Name | Antwort | Personen, darunter Aufruf | Nachricht | Link */
   .table-wrap { overflow: visible; }
   .guests, .guests tbody { display: block; }
