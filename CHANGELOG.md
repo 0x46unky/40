@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v36** | Start: eigener, hervorgehobener Hinweis „🔊 Bitte Ton einschalten!“ über dem Abspielknopf | – |
 | **v35** | Dank bei Zusage: „Stark, … – ich freue mich auf dich / euch!“ statt „Super, …“ | Nur Daten: Komma vor „und die Garde 40“ im Lauftext entfernt |
 | **v34** | Dank bei Zusage: „Super, … – ich freue mich auf dich / euch!“ statt „wir freuen uns“ | – |
 | **v33** | Schriftzug: Auslauf und linkes Bein des A von AGING sind ein durchgehender Strich, der Balken biegt im Bogen in das Bein ein. Damit ist auch die untere Spitze (Unterkante des Balkens zur Außenkante des Beins) gerundet; die Innenrundung ist etwas schwächer als in v32 | – |

@@ -44,6 +44,8 @@ button:disabled { cursor: default; opacity: .45; }
 .kicker { margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; }
 .guest-name { color: var(--teal); }
 #start .guest-name { margin: 0; font-size: 2rem; }
+.sound-hint { margin: .2rem 0 .4rem; padding: .35rem .9rem; border: 1px solid var(--accent); border-radius: 999px;
+  color: var(--accent); font-weight: 700; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
 .lead { margin: .2rem 0; font-size: 1.05rem; }
