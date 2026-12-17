@@ -19,8 +19,7 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: .6rem 1.2rem; background: var(--panel); border-bottom: 1px solid var(--border); }
-.logo { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: .05em; color: var(--accent); }
-.logo span { color: var(--teal); }
+.logo { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: .05em; color: var(--teal); }
 
 main { flex: 1; padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 footer { text-align: center; color: var(--muted); font-size: .75rem; padding: .6rem; }
