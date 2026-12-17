@@ -14,7 +14,7 @@ const Music = (() => {
     INTRO: [1.2, 7.6],         // blaue Zeile
     HIT: at(5),                // Fanfare, Schriftzug AGING WARS fliegt ein (9,0 s)
     CRAWL: [13.0, 55.0],       // Lauftext
-    PAN: [55.0, 59.4],         // Kamera schwenkt nach unten, der Verstärker taucht auf
+    PAN: [55.0, 59.4],         // Kamera schwenkt nach unten, der Verstärker fliegt ein
     SHIP: at(33),              // Gitarren-Raumschiff (59,4 s)
     SHOTS, BOLT: 0.3,          // Schüsse (Abschuss), Flugzeit eines Schusses
     BOOM: at(38),              // Explosion (68,4 s)

@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v15** | Raumschiff als Telecaster in Butterscotch Blonde: Korpus mit einfachem Cutaway, schwarzes Schlagbrett, Chrom-Reglerplatte mit zwei Knöpfen und Schalter, Steg mit Chromwanne und schrägem Tonabnehmer, verchromter Halstonabnehmer, heller Ahornhals mit hellem Griffbrett und schwarzen Punkten, sechs Mechaniken auf einer Seite; Flügel schwarz. Das Raumschiff fliegt jetzt von außerhalb (oben links, hinter der Kamera) ins Bild und bremst ab, statt plötzlich groß da zu sein. Der Verstärker fliegt kreiselnd aus der Tiefe ein und bleibt an seinem Platz | – |
 | **v14** | Gastgeber-Übersicht: Kachel „Eingeladen“ entfällt, die vier Kacheln Zusagen, Unsicher, Absagen, Offen stehen auch auf dem Handy in einer Zeile. Zurück zu allen Gästen durch erneutes Antippen der gewählten Kachel; gesperrte Links stehen bei „Alle Gäste“ | – |
 | **v13** | Schriftzug „AGING WARS“ näher am klassischen Weltraum-Filmlogo: runde, breite Blockbuchstaben dicht an dicht mit verschmelzenden Umrissen, spitzes A ohne Querbalken, lang auslaufender Balken links unten an „AGING“ und rechts oben aus dem S von „WARS“; scharf auch bildfüllend (einmal in hoher Auflösung gezeichnet) | – |
 | **v12** | Statt der großen „40“ erscheint mit der Fanfare der Schriftzug „AGING WARS“: zwei gleich breite Zeilen in eigener Blockschrift (A ohne Querbalken), gelb umrandet, schrumpft wie bisher in die Tiefe | – |

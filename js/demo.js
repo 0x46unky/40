@@ -1,6 +1,6 @@
 // Einladungs-Demo im Stil eines Weltraum-Film-Intros (Canvas 2D, 1280×720), Zeitplan siehe Music.T.
 // Sternenhimmel → blaue Zeile → Fanfare und Schriftzug AGING WARS → Lauftext in Perspektive → Kamera schwenkt zum
-// Verstärker → Gitarren-Raumschiff fliegt ein und schießt → Explosion.
+// Verstärker fliegt ein → Telecaster-Raumschiff fliegt ein und schießt → Explosion.
 // Schnittstelle:
 //   Demo.start(canvas, data, onEnd)  data = { intro, episode, crawlTitle, crawl } (Platzhalter schon ersetzt)
 //   Demo.stop()
@@ -308,7 +308,8 @@ const Demo = (() => {
       const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
       let col = f.col;
       if (!f.emit) {
-        const k = 0.45 + 0.65 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+        // min: Mindesthelligkeit für glänzende, helle Lackflächen
+        const k = Math.max(f.min || 0, 0.45 + 0.65 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]));
         const r = Math.max(0, nx * RIM[0] + ny * RIM[1] + nz * RIM[2]) * 0.3 * (o.rim ?? 1);
         col = [f.col[0] * k + 70 * r, f.col[1] * k + 190 * r, f.col[2] * k + 255 * r];
       }
@@ -373,66 +374,86 @@ const Demo = (() => {
     return m;
   })();
   const AMP = { x: W * 0.68, y: H * 0.62, s: 0.9 };
-  const ampPos = t => ({ x: AMP.x + Math.sin(t * 0.5) * 6, y: AMP.y + (H * 1.05 - panAt(t)) + Math.sin(t * 0.8) * 5, s: AMP.s });
+  // Einflug: aus der Tiefe oben rechts, kreiselnd, bremst ab und bleibt an seinem Platz (bis Ende des Kameraschwenks)
+  const AMP_IN = [T.PAN[0] + 0.8, T.PAN[1] + 0.6];
+  function ampPos(t) {
+    const k = clamp((t - AMP_IN[0]) / (AMP_IN[1] - AMP_IN[0]));
+    const q = 1 - Math.pow(1 - k, 3);   // schnell herein, sanft abbremsen
+    const hover = { x: Math.sin(t * 0.5) * 6, y: Math.sin(t * 0.8) * 5 };
+    return { x: lerp(W * 0.93, AMP.x, q) + hover.x * q, y: lerp(H * 0.12, AMP.y, q) + hover.y * q,
+      s: AMP.s * lerp(0.03, 1, Math.pow(q, 1.6)), spin: (1 - q) * 7, tilt: (1 - q) * 1.4, k };
+  }
   function amp(t) {
-    if (t < T.PAN[0] || t >= T.BOOM) return;
-    const p = ampPos(t);
-    if (p.y > H + 260) return;
-    // Leuchten hinter dem Verstärker
-    const halo = g.createRadialGradient(p.x, p.y, 60, p.x, p.y, 330);
+    if (t < AMP_IN[0] || t >= T.BOOM) return;
+    const p = ampPos(t), hs = p.s / AMP.s;
+    // Leuchten hinter dem Verstärker (wächst beim Einflug mit)
+    const halo = g.createRadialGradient(p.x, p.y, 60 * hs, p.x, p.y, 330 * hs);
     halo.addColorStop(0, 'rgba(75,213,238,.16)'); halo.addColorStop(1, 'rgba(75,213,238,0)');
-    g.fillStyle = halo; g.fillRect(p.x - 340, p.y - 340, 680, 680);
+    g.fillStyle = halo; g.fillRect(p.x - 340 * hs, p.y - 340 * hs, 680 * hs, 680 * hs);
     // Kontrolllampe blinkt
     for (const f of AMP_MODEL) if (f.lamp) f.col = Math.sin(t * 5) > -0.3 ? [255, 70, 70] : [90, 16, 16];
-    const M = mMul(place(p.x, p.y, p.s), mMul(mRX(0.22), mRY(0.5 + Math.sin(t * 0.45) * 0.22)));
+    const M = mMul(place(p.x, p.y, p.s), mMul(mRX(0.22 + p.tilt), mMul(mRY(0.5 + Math.sin(t * 0.45) * 0.22 + p.spin), mRZ(p.tilt * 0.5))));
     render(AMP_MODEL, M, { edgeCol: [110, 220, 255], edgeK: 0.35 });
   }
 
-  // ---------- Gitarren-Raumschiff (3D) ----------
-  // Modellkoordinaten: Bug (Kopfplatte) nach +x, Schlagbrett-Seite zeigt nach −z.
-  const flipY = pts => pts.map(([x, y]) => [x, -y]);
-  const SHIP_BODY = flipY([[-205, 0], [-200, -35], [-180, -58], [-150, -64], [-125, -50], [-105, -44], [-88, -56], [-68, -70], [-48, -68],
-    [-38, -56], [-44, -38], [-54, -20], [-54, 20], [-46, 36], [-44, 50], [-58, 60], [-80, 58], [-100, 46], [-120, 48], [-150, 62], [-182, 56], [-202, 32]]);
-  const SHIP_GUARD = flipY([[-178, -6], [-165, -36], [-130, -36], [-96, -38], [-70, -52], [-60, -40], [-60, 30], [-80, 44], [-110, 36], [-140, 46], [-170, 32]]);
-  const SHIP_HEAD = flipY([[152, -10], [168, -13], [185, -21], [204, -24], [214, -16], [212, -6], [190, 6], [166, 11], [152, 10]]);
+  // ---------- Gitarren-Raumschiff (3D): Telecaster in Butterscotch Blonde ----------
+  // Modellkoordinaten: Bug (Kopfplatte) nach +x, Decke mit Schlagbrett zeigt nach −z.
+  // Korpus mit einfachem Cutaway (Diskantseite y < 0), Horn auf der Bassseite reicht bis zum Hals.
+  const SHIP_BODY = [[-210, 0], [-207, -30], [-195, -52], [-172, -63], [-140, -64], [-114, -58], [-98, -52], [-84, -52],
+    [-70, -55], [-60, -49], [-55, -36], [-55, -22], [-48, -12], [-40, -10], [-40, 12], [-42, 36], [-50, 52], [-64, 60],
+    [-88, 59], [-108, 54], [-130, 62], [-160, 64], [-188, 56], [-204, 34]];
+  // schwarzes Schlagbrett: Bassseite vom Hals bis vor den Steg, um den Halstonabnehmer herum
+  const SHIP_GUARD = [[-44, -10], [-50, -18], [-54, -32], [-60, -42], [-70, -46], [-84, -40], [-104, -26], [-128, -22],
+    [-140, -10], [-142, 8], [-134, 30], [-116, 48], [-90, 54], [-66, 54], [-52, 46], [-45, 30], [-42, 12]];
+  const SHIP_HEAD = [[152, -9], [160, -10], [200, -13], [214, -10], [216, 2], [206, 12], [176, 15], [160, 12], [152, 9]];
   const GUN3 = [[246, 0, -3], [-126, 116, 3], [-126, -116, 3]]; // Bugkanone, Flügelkanonen
-  const RED = [200, 40, 64], MAPLE = [214, 160, 96], ROSE = [74, 42, 24], GUNMETAL = [88, 94, 116], WING = [120, 28, 58];
+  const BUTTER = [255, 206, 108], BUTTER_SIDE = [222, 158, 70], MAPLE = [255, 226, 168], BOARD = [255, 236, 186],
+    GUARD = [26, 24, 28], GUNMETAL = [88, 94, 116], WING = [40, 36, 44];
   const SHIP_MODEL = (() => {
     const m = [];
-    // Korpus mit Sunburst-Einlage und Schlagbrett
-    prism(m, SHIP_BODY, -14, 14, RED, { side: [150, 30, 50] });
-    cap(m, SHIP_BODY.map(([x, y]) => [-125 + (x + 125) * 0.7, y * 0.7]), -14.6, -1, [244, 140, 58], { bias: -1000 });
-    cap(m, SHIP_GUARD, -15.4, -1, [236, 226, 210], { bias: -2000 });
-    // Tonabnehmer, Steg, Regler
-    for (const px of [-150, -118, -86]) box(m, px - 5, px + 5, -17, 17, -19, -15, BLACK, { bias: -3000 });
-    box(m, -188, -176, -19, 19, -19, -15, CHROME, { bias: -3000 });
-    for (const [kx, ky] of [[-168, -30], [-150, -38], [-132, -42]]) box(m, kx - 4, kx + 4, ky - 4, ky + 4, -20, -15, CHROME, { bias: -3000 });
-    // Hals, Griffbrett mit Bünden und leuchtenden Saiten
-    box(m, -60, 152, -9, 9, -9, 5, MAPLE, { bias: -500 });
+    // Korpus: Esche in Butterscotch, Schlagbrett schwarz
+    prism(m, SHIP_BODY, -14, 14, BUTTER, { side: BUTTER_SIDE, z0: { min: 0.9 } });
+    cap(m, SHIP_GUARD, -14.6, -1, GUARD, { bias: -1000 });
+    // Halstonabnehmer mit Chromkappe
+    box(m, -94, -82, -15, 15, -18, -14.6, CHROME, { bias: -3000 });
+    // Steg: Chromwanne mit schrägem Stegtonabnehmer und drei Reitern
+    box(m, -204, -158, -24, 24, -16, -14.2, CHROME, { bias: -2000 });
+    prism(m, [[-176, -17], [-168, -17], [-162, 17], [-170, 17]], -19, -16, BLACK, { bias: -3000 });
+    for (const y of [-11, 0, 11]) box(m, -196, -186, y - 4, y + 4, -19, -16, CHROME, { bias: -3000 });
+    // Reglerplatte aus Chrom auf der Diskantseite mit zwei Knöpfen und Schalter
+    prism(m, [[-182, -40], [-118, -32], [-116, -44], [-180, -52]], -16, -14.2, CHROME, { bias: -2000 });
+    for (const kx of [-168, -148]) { const ky = -46 + (kx + 182) * 0.12; box(m, kx - 5, kx + 5, ky - 5, ky + 5, -22, -16, CHROME, { bias: -3000 }); }
+    box(m, -130, -124, -40, -36, -21, -16, BLACK, { bias: -3000 });
+    // Ahornhals mit hellem Ahorngriffbrett, Bünden, schwarzen Punkten und leuchtenden Saiten
+    box(m, -60, 152, -9, 9, -9, 5, MAPLE, { bias: -500, z0: { min: 0.85 } });
     const lines = [];
-    for (let i = 0, fx = 150; i < 20; i++) { fx -= (210 / 20) * (1.32 - i * 0.03); lines.push([[fx, -7.5, -12.2], [fx, 7.5, -12.2], '#c9c6cf', 1]); }
-    for (let k = 0; k < 6; k++) { const y = -6 + k * 2.4; lines.push([[-182, y, -20], [152, y, -12.6], 'rgba(150,240,255,.85)', 0.9]); }
-    box(m, -60, 150, -7.5, 7.5, -12, -9, ROSE, { bias: -4000, z0: { lines } });
-    // Kopfplatte mit Mechaniken und Bugkanone
-    prism(m, SHIP_HEAD, -8, 4, MAPLE, { bias: -500 });
-    for (let i = 0; i < 6; i++) { const x = 166 + i * 8, y = 17 + i * 0.6; box(m, x - 2.5, x + 2.5, y - 2.5, y + 2.5, -13, -8, CHROME, { bias: -3000 }); }
-    box(m, 208, 242, -3, 3, -6, 0, GUNMETAL, { bias: -600 });
+    let fx = 150;
+    const frets = [];
+    for (let i = 0; i < 21; i++) { fx -= (210 / 21) * (1.32 - i * 0.03); frets.push(fx); lines.push([[fx, -7.5, -12.2], [fx, 7.5, -12.2], '#8f8a86', 1]); }
+    for (const i of [2, 4, 6, 8, 11, 14, 16, 18]) { const x = (frets[i] + frets[i + 1]) / 2; lines.push([[x - 0.9, 0, -12.3], [x + 0.9, 0, -12.3], '#1a1410', 2.6]); }
+    for (let k = 0; k < 6; k++) { const y = -6 + k * 2.4; lines.push([[-190, y, -20], [152, y, -12.6], 'rgba(225,240,255,.55)', 0.6]); }
+    box(m, -60, 150, -7.5, 7.5, -12, -9, BOARD, { bias: -4000, z0: { lines, min: 0.95 } });
+    // Kopfplatte (sechs Mechaniken auf einer Seite) und Bugkanone
+    prism(m, SHIP_HEAD, -8, 4, MAPLE, { bias: -500, z0: { min: 0.85 } });
+    for (let i = 0; i < 6; i++) { const x = 164 + i * 8.4, y = 12 - i * 0.4; box(m, x - 2.5, x + 2.5, y - 2.5, y + 2.5, -13, -8, CHROME, { bias: -3000 }); }
+    box(m, 212, 242, -3, 3, -6, 0, GUNMETAL, { bias: -600 });
     box(m, 242, 247, -2, 2, -5, -1, [255, 80, 80], { z1: { emit: true }, z0: { emit: true }, bias: -600 });
-    // gepfeilte Flügel mit Laserkanonen
+    // gepfeilte Flügel mit Laserkanonen (schwarz wie das Schlagbrett, Kanten golden)
     for (const sgn of [1, -1]) {
-      prism(m, [[-165, 50 * sgn], [-112, 55 * sgn], [-190, 118 * sgn], [-208, 112 * sgn]], 0, 6, WING, { bias: 400 });
+      prism(m, [[-165, 58 * sgn], [-112, 60 * sgn], [-190, 118 * sgn], [-208, 112 * sgn]], 0, 6, WING, { bias: 400 });
       box(m, -205, -130, sgn * 113 - 3, sgn * 113 + 3, 0, 6, GUNMETAL, { bias: 300 });
       box(m, -130, -125, sgn * 113 - 2, sgn * 113 + 2, 1, 5, [255, 80, 80], { bias: 300, z0: { emit: true } });
     }
     // Triebwerksgondeln (achteckig), Düsen leuchten
     for (const sgn of [1, -1]) cylX(m, 8, 13, 34 * sgn, 18, -248, -150, GUNMETAL, { bias: 600, z0: { col: [150, 230, 255], emit: true } });
-    // Cockpitkuppel (facettiert)
-    const base = ring(6, 18, 13, -176, 0), top = ring(6, 8, 6, -176, 0);
+    // Cockpitkuppel (facettiert) auf dem Schlagbrett
+    const CX = -112, CY = 14;
+    const base = ring(6, 17, 12, CX, CY), top = ring(6, 7, 5, CX, CY);
     for (let i = 0; i < 6; i++) {
       const a = base[i], b = base[(i + 1) % 6], c = top[(i + 1) % 6], d = top[i];
-      m.push({ col: [70, 190, 230], bias: -3000, pts: orient([[a[0], a[1], -15], [d[0], d[1], -26], [c[0], c[1], -26], [b[0], b[1], -15]], [-176, 0, -10]) });
+      m.push({ col: [70, 190, 230], bias: -3000, pts: orient([[a[0], a[1], -15], [d[0], d[1], -25], [c[0], c[1], -25], [b[0], b[1], -15]], [CX, CY, -10]) });
     }
-    cap(m, top, -26, -1, [150, 230, 255], { bias: -3500 });
+    cap(m, top, -25, -1, [150, 230, 255], { bias: -3500 });
     return m;
   })();
   // Wo im Bild die Triebwerke und Kanonen sind
@@ -443,11 +464,12 @@ const Demo = (() => {
   function shipAt(t) {
     const e = t - T.SHIP;
     if (t < T.BOOM + 0.5) {
-      const k = ease(e / 5.2);
-      const x = lerp(W * 0.12, W * 0.27, k), y = lerp(-H * 0.05, H * 0.38, k) + Math.sin(t * 1.3) * 4 * k;
-      const s = lerp(2.6, 0.85, Math.pow(k, 0.7));
+      // von außerhalb (oben links, hinter der Kamera) schnell herein, dann abbremsen
+      const k = 1 - Math.pow(1 - clamp(e / 5.2), 2.4);
+      const x = lerp(-W * 0.35, W * 0.27, k), y = lerp(-H * 0.7, H * 0.38, k) + Math.sin(t * 1.3) * 4 * k;
+      const s = lerp(4.2, 0.85, Math.pow(k, 0.6));
       const target = ampPos(t);
-      const travelAng = Math.atan2(H * 0.43, W * 0.15);
+      const travelAng = Math.atan2(H * 1.08, W * 0.62);
       const aimAng = Math.atan2(target.y - y, target.x - x);
       return { x, y, s, ang: lerp(travelAng, aimAng, ease((e - 2.6) / 2.4)),
         yaw: lerp(-0.95, -0.4, k), roll: 1.1 * (1 - ease(e / 4.2)) + 0.22 * Math.sin(t * 1.1) };

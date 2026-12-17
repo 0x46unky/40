@@ -56,8 +56,8 @@ so klappt es auch auf einem anderen Gerät mit demselben Link.
 | 0–9 s | Sternenhimmel, blaue Einleitungszeile | zarte Streicher, Harfe; dissonanter Aufbau |
 | 9–17 s | Gelb umrandeter Schriftzug „AGING WARS“ (zwei Zeilen) erscheint bildfüllend und schrumpft in die Tiefe | Fanfare mit Gong, Rückungen As/B-Dur |
 | 13–55 s | Lauftext in Perspektive (Episode XL) | „Happy Birthday“ als Marsch im Bläsersatz, dann Flöte |
-| 55–59 s | Kamera schwenkt nach unten zum Verstärker | geheimnisvoll, Tremolo, Harfe |
-| 59–68 s | Gitarren-Raumschiff (Retro-3D) fliegt ein und schießt | düsteres Ostinato, Laser |
+| 55–60 s | Kamera schwenkt nach unten, der Verstärker fliegt kreiselnd aus der Tiefe ein | geheimnisvoll, Tremolo, Harfe |
+| 59–68 s | Telecaster-Raumschiff (Retro-3D, Butterscotch Blonde) fliegt von außerhalb ins Bild und schießt | düsteres Ostinato, Laser |
 | 68–72 s | Explosion mit Druckwelle, Schiff fliegt davon | Schlussakkord D-Dur |
 
 Texte der Demo (Einleitung, Episode, Überschrift, Lauftext) stehen in der Datenbank, nicht im Repo.
@@ -123,8 +123,8 @@ README.md, CHANGELOG.md (Versionen vN, Git-Tags vN)
 - Demo als Video speichern (wie bei Berater, MediaRecorder).
 
 **Gitarren-Raumschiff**
-- Knalligere Farben: Schlagbrett wirkt grau statt cremeweiß, von der Sunburst-Einlage ist nur ein Rand zu sehen.
-- Andere Lackierung, weitere Teile wie Positionslichter oder Saiten als Antennen.
+- Weitere Teile wie Positionslichter oder Saiten als Antennen.
+- Erledigt (v15): Telecaster in Butterscotch Blonde mit schwarzem Schlagbrett und hellem Ahorngriffbrett.
 
 **Musik**
 - Echte Instrumentenaufnahmen statt Synthese für den Bläsersatz (bräuchte Audiodateien).
