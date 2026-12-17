@@ -211,6 +211,16 @@ const Music = (() => {
     g.gain.setValueAtTime(0.16 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 2.8);
     n.connect(hp); hp.connect(g); out(g, 0.8, 0.6);
   }
+  /** kurzes Becken (Marschbecken), klingt schneller ab als crash */
+  function clash(t, v = 1) {
+    const n = noiseSrc(t, 1), hp = filt('highpass', 4200), g = ac.createGain();
+    g.gain.setValueAtTime(0.13 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+    n.connect(hp); hp.connect(g); out(g, 0.8, 0.45);
+  }
+  /** Wirbel auf der kleinen Trommel: dichter als snareRoll, mit Crescendo */
+  function buzzRoll(t, dur, v0, v1) {
+    for (let x = 0; x < dur; x += 0.036) snare(t + x, v0 + (v1 - v0) * Math.pow(x / dur, 1.4));
+  }
   /** anschwellendes Becken vor einem Einsatz */
   function swell(t, dur, v = 1) {
     const n = noiseSrc(t, dur), hp = filt('highpass', 4000), g = ac.createGain();
@@ -362,18 +372,23 @@ const Music = (() => {
       // Begleitung: Tuba und Pauke auf der Eins, Nachschläge („hm-ta-ta“) von den Posaunen, Marschtrommel
       HB_CH.forEach((ch, i) => {
         const bass = ch[0][2] + tr;
-        add(at(bar0 + i), t => { tuba(t, bass - 12, B * 0.85, full ? 1.1 : 1); timp(t, bass, full ? 0.9 : 0.75); snare(t, 0.45); });
+        add(at(bar0 + i), t => { tuba(t, bass - 12, B * 0.85, full ? 1.1 : 1); timp(t, bass, full ? 0.9 : 0.75); snare(t, 0.85); });
         for (const beat of [1, 2]) {
           const notes = chordAt(i * 3 + beat).slice(0, 3).map(x => x + tr - 12);
           add(at(bar0 + i, beat), t => notes.forEach(n => trombone(t, n, B * 0.32, full ? 0.4 : 0.35)));
         }
         if (ch.length > 1) add(at(bar0 + i, ch[1][0]), t => tuba(t, ch[1][2] + tr - 12, B * 0.85, 0.9));
-        if (i % 2 === 1) add(at(bar0 + i, 2), t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
+        // Kleine Trommel: in den Phrasentakten „ta-ta“ auf 2 und 3, am Ende jeder Phrase (jeder 2. Takt) ein Wirbel
+        // über Schlag 2–3 mit Crescendo bis zum Beckenschlag auf der nächsten Eins
+        if (i % 2 === 0) add(at(bar0 + i, 1), t => { snare(t, 0.5); snare(t + B, 0.55); });
+        else add(at(bar0 + i, 1), t => buzzRoll(t, 2 * B - 0.03, 0.2, i === HB_CH.length - 1 ? 1.1 : 1.3));
+        // Becken: auf jeder Eins ein kurzes Marschbecken, zu Beginn jeder Phrase ein voller Beckenschlag
+        add(at(bar0 + i), t => i % 2 === 0 ? crash(t, i === 4 ? 1.6 : i === 0 ? 1.4 : 1.2) : clash(t, 0.9));
+        add(at(bar0 + i, 2), t => clash(t, 0.5));
       });
     }
     verse(7, 0, true);
-    add(at(7), t => crash(t, 1));
-    add(at(11), t => crash(t, 0.7));
+    add(at(15), t => crash(t, 0.8));   // Abschluss des Marsches auf den Einsatz des Flötenoutros
 
     // --- Takte 15–18: Flötenoutro in C, beide Phrasen bis zum Grundton („… to you“); der Lauftext läuft noch ---
     add(at(15), t => strings(t, [48, 55, 60, 64, 67], BAR, 0.9, { att: 0.5 }));
