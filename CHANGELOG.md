@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v27** | Lauftext rund ein Drittel langsamer: Er muss nicht mehr bis zum Ende des Flötenoutros ganz durchgelaufen sein, sondern läuft weiter in den Kameraschwenk hinein und wird vom Schwenk nach oben aus dem Bild geschoben (kein Ausblenden mehr). Die letzte Zeile steht beim Schwenk gut lesbar im unteren Bilddrittel. Der einfliegende Verstärker liegt vor dem Text. Übriger Zeitplan unverändert | – |
 | **v26** | Begrüßung „Hallo …!“ nimmt den selbst eingetragenen Namen, sobald eine Antwort mit Namen gespeichert ist (vorher blieb bei anonymen Einladungen „Hallo Du!“ stehen); ändert sich auch direkt nach dem Senden | – |
 | **v25** | Frist auf der Antwortseite: „Bitte melde dich / meldet euch bis zum …“ statt „Bitte antworte / antwortet bis …“ | Nur Daten: Gastgeber, Ende 02:00, Kartenlink, Antwortfrist 24.01.2027 |
 | **v24** | Antwortseite: „Name (optional)“ als Feldbeschriftung (statt nur Platzhalter bei anonymen Einladungen) und unten der Hinweis „🔒 Das ist ein persönlicher Einladungslink. Alle Daten liegen in einer verschlüsselten Datenbank.“ | Nur Daten, kein Schema: Termin 06.02.2027 19:00, Ort Heimathaus Achenbach, Adresse, Info; Intro und Lauftext überarbeitet |

@@ -163,9 +163,10 @@ const Demo = (() => {
 
   // ---------- Lauftext ----------
   // Der Text wird einmal auf eine Textur gezeichnet und dann Zeile für Zeile in Perspektive auf den Schirm gelegt.
-  // FAR: Größe der letzten Zeile am Ende (1 = ganz vorn); Tempo begrenzt, damit man mitlesen kann
-  // Tempo passt sich der Textlänge an, damit der ganze Text bis zum Ende des Flötenoutros durchläuft (mindestens 40 px/s)
-  const TW = 1000, Y0 = 50, WB = 1240, K = (H - Y0) * TW / WB, FAR = 0.45, SPEED = [40, Infinity];
+  // Der Text läuft bis in den Kameraschwenk hinein und wird vom Schwenk nach oben aus dem Bild geschoben.
+  // LAST: Größe der letzten Zeile am Ende des Schwenks (1 = ganz vorn, unten im Bild). Das Tempo passt sich der
+  // Textlänge an, damit die letzte Zeile bis dahin gut lesbar im unteren Bilddrittel steht (mindestens 40 px/s).
+  const TW = 1000, Y0 = 50, WB = 1240, K = (H - Y0) * TW / WB, LAST = 0.75, SPEED = [40, Infinity];
   let tex = null, texKey = '';
   function buildCrawl(d) {
     const key = [d.episode, d.crawlTitle, d.crawl].join('|');
@@ -217,18 +218,19 @@ const Demo = (() => {
     tex = c;
   }
   function crawl(t) {
-    if (!tex || t < T.CRAWL[0] || t > T.CRAWL[1] + 1) return;
-    const speed = clamp((tex.height + K * (1 / FAR - 1)) / (T.CRAWL[1] - T.CRAWL[0]), SPEED[0], SPEED[1]);
+    if (!tex || t < T.CRAWL[0] || t > T.PAN[1]) return;
+    const speed = clamp((tex.height + K * (1 / LAST - 1)) / (T.PAN[1] - T.CRAWL[0]), SPEED[0], SPEED[1]);
     const scroll = (t - T.CRAWL[0]) * speed - 10;
-    const out = clamp((T.CRAWL[1] - t) / 1.8);
+    const pan = panAt(t);
     for (let sy = Y0 + 4; sy < H; sy += 2) {
+      if (sy - pan < -2) continue;
       const s = (sy - Y0) / (H - Y0);
       const v = scroll - K * (1 / s - 1);
       if (v < 0 || v >= tex.height) continue;
       const dv = Math.max(1, (K / (s * s * (H - Y0))) * 2);
       const w = WB * s;
-      g.globalAlpha = clamp((s - 0.05) / 0.2) * out;
-      g.drawImage(tex, 0, v, TW, Math.min(dv, tex.height - v), W / 2 - w / 2, sy, w, 2);
+      g.globalAlpha = clamp((s - 0.05) / 0.2);
+      g.drawImage(tex, 0, v, TW, Math.min(dv, tex.height - v), W / 2 - w / 2, sy - pan, w, 2);
     }
     g.globalAlpha = 1;
   }
@@ -632,9 +634,9 @@ const Demo = (() => {
     const e = t - T.BOOM;
     if (e > 0 && e < 1.4) { const k = 16 * (1 - e / 1.4); g.translate((Math.sin(t * 91) * k) | 0, (Math.cos(t * 77) * k) | 0); }
     stars(t);
+    crawl(t);              // Lauftext hinter dem Verstärker, der im Schwenk einfliegt
     amp(t);
     intro(t, d);
-    crawl(t);
     logo(t);
     ship(t);
     lasers(t);

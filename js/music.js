@@ -17,7 +17,7 @@ const Music = (() => {
   const T = {
     INTRO: [1.2, 7.6],         // blaue Zeile
     HIT: at(5),                // Fanfare, Schriftzug AGING WARS fliegt ein (9,0 s)
-    CRAWL: [at(7) - B, at(19)],// Lauftext: ab dem Auftakt des Marsches (12,0 s) bis zum Ende des Flötenoutros (34,2 s)
+    CRAWL: [at(7) - B, at(19)],// Lauftext: ab dem Auftakt des Marsches (12,0 s); läuft weiter bis zum Ende des Schwenks
     PAN: [at(19), at(21)],     // direkt danach: Kamera schwenkt nach unten, der Verstärker fliegt ein
     SHIP: at(21),              // Gitarren-Raumschiff (37,8 s)
     SHOTS, BOLT: 0.3,          // Schüsse (Abschuss), Flugzeit eines Schusses
