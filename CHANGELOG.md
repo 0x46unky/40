@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v12** | Statt der großen „40“ erscheint mit der Fanfare der Schriftzug „AGING WARS“: zwei gleich breite Zeilen in eigener Blockschrift (A ohne Querbalken), gelb umrandet, schrumpft wie bisher in die Tiefe | – |
 | **v11** | „40“ in der Titelzeile einfarbig (Türkis wie bisher die 0), auf Einladung und Gastgeber-Seite | – |
 | **v10** | Gastgeber-Übersicht auf dem Handy: statt breiter Tabelle zwei Zeilen je Gast (Name mit mehr Platz, Antwort, Personen; darunter Aufruf, 💬 und 🔗). Nachrichten auf dem Handy über den Knopf 💬 in einem eigenen Fenster, am PC weiter als Text in der Tabelle | – |
 | **v9** | Anonyme Gästeliste: Gäste heißen „Du“ (oder „Ihr“) und haben eine feste Nummer G1, G2, …, die Zuordnung steht nur in der eigenen Liste. Einladung: „Hallo Du!“, Startdialog „Post für dich“, Namensfeld leer und optional, Dank ohne Namen („Super – wir freuen uns auf dich!“). Übersicht: „G1: Du“ oder der selbst eingetragene Name („G1: Anna“), Links kopieren als „G1: Link“ (mit Namen, falls bekannt). Testmodus: Gast-Schlüssel `anonym` | **`schema.sql` erneut ausführen:** neue Spalte `b40_guests.nr` (aus „Gast 01“ … übernommen), Platzhalternamen werden zu „Du“, `b40_overview` liefert `nr`, `b40_add_guest()` vergibt die nächste Nummer, `b40_links` mit Nummer |

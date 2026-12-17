@@ -54,7 +54,7 @@ so klappt es auch auf einem anderen Gerät mit demselben Link.
 | Zeit | Szene | Musik |
 |---|---|---|
 | 0–9 s | Sternenhimmel, blaue Einleitungszeile | zarte Streicher, Harfe; dissonanter Aufbau |
-| 9–17 s | Gelb umrandete „40“ erscheint bildfüllend und schrumpft in die Tiefe | Fanfare mit Gong, Rückungen As/B-Dur |
+| 9–17 s | Gelb umrandeter Schriftzug „AGING WARS“ (zwei Zeilen) erscheint bildfüllend und schrumpft in die Tiefe | Fanfare mit Gong, Rückungen As/B-Dur |
 | 13–55 s | Lauftext in Perspektive (Episode XL) | „Happy Birthday“ als Marsch im Bläsersatz, dann Flöte |
 | 55–59 s | Kamera schwenkt nach unten zum Verstärker | geheimnisvoll, Tremolo, Harfe |
 | 59–68 s | Gitarren-Raumschiff (Retro-3D) fliegt ein und schießt | düsteres Ostinato, Laser |

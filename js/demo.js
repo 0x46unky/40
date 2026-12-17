@@ -1,5 +1,5 @@
 // Einladungs-Demo im Stil eines Weltraum-Film-Intros (Canvas 2D, 1280×720), Zeitplan siehe Music.T.
-// Sternenhimmel → blaue Zeile → Fanfare und die 40 → Lauftext in Perspektive → Kamera schwenkt zum
+// Sternenhimmel → blaue Zeile → Fanfare und Schriftzug AGING WARS → Lauftext in Perspektive → Kamera schwenkt zum
 // Verstärker → Gitarren-Raumschiff fliegt ein und schießt → Explosion.
 // Schnittstelle:
 //   Demo.start(canvas, data, onEnd)  data = { intro, episode, crawlTitle, crawl } (Platzhalter schon ersetzt)
@@ -74,21 +74,56 @@ const Demo = (() => {
     g.globalAlpha = 1;
   }
 
-  // ---------- Die 40 ----------
-  // Umriss in Gelb, innen schwarz; erscheint mit der Fanfare riesig und schrumpft in die Tiefe.
-  const LOGO = new Path2D(
-    'M52 0 H90 V86 H104 V112 H90 V140 H56 V112 H0 V84 Z M56 38 L26 86 H56 Z ' +
-    'M162 0 H174 A44 44 0 0 1 218 44 V96 A44 44 0 0 1 174 140 H162 A44 44 0 0 1 118 96 V44 A44 44 0 0 1 162 0 Z ' +
-    'M162 34 A10 10 0 0 0 152 44 V96 A10 10 0 0 0 162 106 H174 A10 10 0 0 0 184 96 V44 A10 10 0 0 0 174 34 Z');
+  // ---------- Schriftzug AGING WARS ----------
+  // Eigene Blockschrift aus Polygonen, zwei gleich breite Zeilen. Umriss in Gelb, innen schwarz;
+  // erscheint mit der Fanfare riesig und schrumpft in die Tiefe.
+  const LH = 100, LS = 22, LGAP = 8, LLEAD = 24, LW = 400; // Buchstabenhöhe, Strichstärke, Abstände, Zeilenbreite
+  const GLYPHS = {
+    // A ohne Querbalken: spitzes Dach mit zwei Beinen
+    A: { w: 92, p: (w, h, s) => [[[0, h], [w * 0.38, 0], [w * 0.62, 0], [w, h], [w - s * 1.15, h], [w / 2, h * 0.3], [s * 1.15, h]]] },
+    G: { w: 80, p: (w, h, s) => [[[0, 0], [w, 0], [w, s], [s, s], [s, h - s], [w - s, h - s], [w - s, h * 0.6],
+      [w * 0.48, h * 0.6], [w * 0.48, h * 0.6 - s], [w, h * 0.6 - s], [w, h], [0, h]]] },
+    I: { w: 24, p: (w, h) => [[[0, 0], [w, 0], [w, h], [0, h]]] },
+    N: { w: 84, p: (w, h, s) => [[[0, h], [0, 0], [s * 1.1, 0], [w - s * 1.1, h * 0.62], [w - s * 1.1, 0], [w, 0], [w, h],
+      [w - s * 1.1, h], [s * 1.1, h * 0.38], [s * 1.1, h]]] },
+    W: { w: 130, p: (w, h, s) => { const a = s * 1.15; return [[[0, 0], [a, 0], [w * 0.25, h * 0.6], [w / 2 - a / 2, 0],
+      [w / 2 + a / 2, 0], [w * 0.75, h * 0.6], [w - a, 0], [w, 0], [w * 0.75 + a / 2, h], [w * 0.75 - a / 2, h],
+      [w / 2, h * 0.4], [w * 0.25 + a / 2, h], [w * 0.25 - a / 2, h]]]; } },
+    // R mit eckiger Schulter, Bauch als Loch, schräges Bein
+    R: { w: 82, p: (w, h, s) => [
+      [[0, h], [0, 0], [w * 0.8, 0], [w, h * 0.18], [w, h * 0.42], [w * 0.86, h * 0.56], [w, h], [w - s * 1.15, h],
+        [w * 0.6, h * 0.62], [s, h * 0.62], [s, h]],
+      [[s, s], [w * 0.8 - s * 0.35, s], [w - s, h * 0.18 + s * 0.4], [w - s, h * 0.38], [w * 0.8 - s * 0.35, h * 0.62 - s], [s, h * 0.62 - s]]] },
+    S: { w: 80, p: (w, h, s) => [[[0, 0], [w, 0], [w, s], [s, s], [s, (h - s) / 2], [w, (h - s) / 2], [w, h], [0, h],
+      [0, h - s], [w - s, h - s], [w - s, (h + s) / 2], [0, (h + s) / 2]]] },
+  };
+  const LOGO_LINES = ['AGING', 'WARS'];
+  const LOGO_W = LW, LOGO_H = LOGO_LINES.length * LH + (LOGO_LINES.length - 1) * LLEAD;
+  const LOGO = (() => {
+    let d = '';
+    LOGO_LINES.forEach((word, row) => {
+      const letters = [...word].map(c => GLYPHS[c]);
+      const natural = letters.reduce((n, l) => n + l.w, 0) + LGAP * (letters.length - 1);
+      const k = (LW - LGAP * (letters.length - 1)) / (natural - LGAP * (letters.length - 1)); // Zeile auf LW strecken
+      let x = 0;
+      const y0 = row * (LH + LLEAD);
+      for (const l of letters) {
+        const w = l.w * k;
+        for (const poly of l.p(w, LH, LS)) d += 'M' + poly.map(([px, py]) => `${(x + px).toFixed(1)} ${(y0 + py).toFixed(1)}`).join(' L') + ' Z ';
+        x += w + LGAP;
+      }
+    });
+    return new Path2D(d);
+  })();
   function logo(t) {
     const e = t - T.HIT;
     if (e < 0 || e > 9) return;
-    const sc = 1.05 * Math.exp(-e * 0.38) * (W / 218);
+    const sc = 1.05 * Math.exp(-e * 0.38) * (W / LOGO_W);
     g.save();
     g.globalAlpha = clamp(1 - (e - 6.5) / 2);
-    g.translate(W / 2, H / 2); g.scale(sc, sc); g.translate(-109, -70);
+    g.translate(W / 2, H / 2); g.scale(sc, sc); g.translate(-LOGO_W / 2, -LOGO_H / 2);
     g.fillStyle = '#000'; g.fill(LOGO, 'evenodd');
-    g.strokeStyle = YELLOW; g.lineWidth = 3.4; g.lineJoin = 'miter'; g.stroke(LOGO);
+    g.strokeStyle = YELLOW; g.lineWidth = 6; g.lineJoin = 'miter'; g.stroke(LOGO);
     g.restore();
   }
 

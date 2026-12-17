@@ -37,7 +37,7 @@ In diesem Ordner `python -m http.server 8000` und öffnen:
 | `js/api.js` | RPC-Aufrufe (`invite`, `answer`, `overview`), Testmodus `?mock` |
 | `js/app.js` | Ablauf, Antwort, Infos, Kalendereintrag |
 | `admin.html`, `js/admin.js` | Gastgeber-Übersicht: Antworten, Summen, Links kopieren |
-| `js/demo.js` | Demo: Sterne, die 40, Lauftext, Verstärker, Gitarren-Raumschiff, Explosion |
+| `js/demo.js` | Demo: Sterne, Schriftzug AGING WARS, Lauftext, Verstärker, Gitarren-Raumschiff, Explosion |
 | `js/music.js` | Soundtrack (WebAudio) und Zeitplan der Demo (`Music.T`) |
 | `supabase/schema.sql` | Tabellen, Funktionen, Rechte |
 | `supabase/setup.example.sql` | Vorlage für Eckdaten und Gäste |

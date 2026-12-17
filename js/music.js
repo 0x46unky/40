@@ -12,7 +12,7 @@ const Music = (() => {
   const SHOTS = [63.6, 64.2, 64.8, 65.4, 66.0, 66.6, 66.9, 67.2, 67.5, 67.8, 68.1];
   const T = {
     INTRO: [1.2, 7.6],         // blaue Zeile
-    HIT: at(5),                // Fanfare, die 40 fliegt ein (9,0 s)
+    HIT: at(5),                // Fanfare, Schriftzug AGING WARS fliegt ein (9,0 s)
     CRAWL: [13.0, 55.0],       // Lauftext
     PAN: [55.0, 59.4],         // Kamera schwenkt nach unten, der Verstärker taucht auf
     SHIP: at(33),              // Gitarren-Raumschiff (59,4 s)
@@ -305,7 +305,7 @@ const Music = (() => {
     add(at(4), t => timpRoll(t, 43, BAR - 0.05, 0.05, 0.55));
     add(at(4), t => swell(t, BAR));
 
-    // --- Takte 5–6: Fanfare, die 40 fliegt ein ---
+    // --- Takte 5–6: Fanfare, Schriftzug AGING WARS fliegt ein ---
     // Einsatz: C-Dur mit reibender kleiner None (Des gegen C, Cis gegen C), die sich nach einer Triole auflöst
     add(at(5), t => {
       brassChord(t, [48, 55, 60, 64, 67], B * 1.2, 0.75, 1.1);
