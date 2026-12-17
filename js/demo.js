@@ -164,7 +164,8 @@ const Demo = (() => {
   // ---------- Lauftext ----------
   // Der Text wird einmal auf eine Textur gezeichnet und dann Zeile für Zeile in Perspektive auf den Schirm gelegt.
   // FAR: Größe der letzten Zeile am Ende (1 = ganz vorn); Tempo begrenzt, damit man mitlesen kann
-  const TW = 1000, Y0 = 50, WB = 1240, K = (H - Y0) * TW / WB, FAR = 0.45, SPEED = [40, 70];
+  // Tempo passt sich der Textlänge an, damit der ganze Text bis zum Ende des Flötenoutros durchläuft (mindestens 40 px/s)
+  const TW = 1000, Y0 = 50, WB = 1240, K = (H - Y0) * TW / WB, FAR = 0.45, SPEED = [40, Infinity];
   let tex = null, texKey = '';
   function buildCrawl(d) {
     const key = [d.episode, d.crawlTitle, d.crawl].join('|');

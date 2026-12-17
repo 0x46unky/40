@@ -1,6 +1,6 @@
 // Orchester-Soundtrack der Demo, komplett mit WebAudio erzeugt (keine Audiodateien).
-// Eigene Komposition: zarte Streicher → dissonanter Aufbau und Fanfare mit Rückungen → „Hoch soll er leben“ (gemeinfrei, Marsch
-// nach einer Handschrift von 1792) im Bläsersatz in C und D → ruhiger Teil → düsteres Ostinato beim Raumschiff → Explosion und Schlussakkord.
+// Eigene Komposition: zarte Streicher → dissonanter Aufbau und Fanfare mit Rückungen → „Happy Birthday“ (gemeinfrei) als Marsch im Bläsersatz
+// (ein Durchlauf in C) → Flötenoutro → kurzer geheimnisvoller Übergang → düsteres Ostinato beim Raumschiff → Explosion und Schlussakkord.
 // 100 BPM im 3/4-Takt: ein Takt = 1,8 s. Music.T enthält die Zeitpunkte, an denen sich die Bilder ausrichten.
 const Music = (() => {
   'use strict';
@@ -9,16 +9,17 @@ const Music = (() => {
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
   // Zeitplan (Sekunden ab Demo-Start)
-  const SHOTS = [63.6, 64.2, 64.8, 65.4, 66.0, 66.6, 66.9, 67.2, 67.5, 67.8, 68.1];
+  // Schüsse relativ zur Explosion (die letzte trifft kurz davor)
+  const SHOTS = [-4.8, -4.2, -3.6, -3.0, -2.4, -1.8, -1.5, -1.2, -0.9, -0.6, -0.3].map(d => at(26) + d);
   const T = {
     INTRO: [1.2, 7.6],         // blaue Zeile
     HIT: at(5),                // Fanfare, Schriftzug AGING WARS fliegt ein (9,0 s)
-    CRAWL: [13.0, 55.0],       // Lauftext
-    PAN: [55.0, 59.4],         // Kamera schwenkt nach unten, der Verstärker fliegt ein
-    SHIP: at(33),              // Gitarren-Raumschiff (59,4 s)
+    CRAWL: [at(7) - B, at(19)],// Lauftext: ab dem Auftakt des Marsches (12,0 s) bis zum Ende des Flötenoutros (34,2 s)
+    PAN: [at(19), at(21)],     // direkt danach: Kamera schwenkt nach unten, der Verstärker fliegt ein
+    SHIP: at(21),              // Gitarren-Raumschiff (37,8 s)
     SHOTS, BOLT: 0.3,          // Schüsse (Abschuss), Flugzeit eines Schusses
-    BOOM: at(38),              // Explosion (68,4 s)
-    END: at(40) + 0.4,         // Ende (72,4 s)
+    BOOM: at(26),              // Explosion (46,8 s)
+    END: at(28) + 0.4,         // Ende (50,8 s)
   };
 
   let ac = null, master, wetIn, dest, noise, t0 = 0, events = [], idx = 0, timer = 0;
@@ -254,24 +255,28 @@ const Music = (() => {
   }
 
   // ---------- Partitur ----------
-  // „Hoch soll er leben“: Marsch im 4/4-Takt nach einer Handschrift von 1792 (in der Abschrift als „hoch soll er leben!“
-  // vermerkt), hier in D: [Schlag im Takt, MIDI-Ton, Dauer in Schlägen]. Teil A (Takte 1–4), Teil B (Takte 5–12).
-  const D4 = 74, E4 = 76, FS = 78, G4 = 79, A4 = 81, B4 = 83;   // Melodie in der fünften Oktave (Trompete)
-  const HOCH = n => [[0, n, 1], [1, n, 0.75], [1.75, n, 0.25], [2, n, 1], [3, n, 1]];          // „Hoch soll er le-ben“
-  const ZU_E = [[0, E4, 1], [1, E4, 0.75], [1.75, E4, 0.25], [2, E4, 2]];
-  const HSL_A = [HOCH(D4), HOCH(FS), [[0, A4, 1.5], [1.5, FS, 0.5], [2, A4, 1], [3, G4, 0.5], [3.5, FS, 0.5]], ZU_E];
-  const HSL_B = [
-    [[0, A4, 1.5], [1.5, G4, 0.5], [2, FS, 0.5], [2.5, A4, 0.5], [3, G4, 0.5], [3.5, FS, 0.5]], ZU_E,
-    [[0, A4, 1.5], [1.5, A4, 0.5], [2, B4, 0.5], [2.5, A4, 0.5], [3, G4, 0.5], [3.5, FS, 0.5]], ZU_E,
-    HOCH(D4), HOCH(FS),
-    [[0, A4, 1.5], [1.5, B4, 0.5], [2, A4, 0.5], [2.5, G4, 0.5], [3, FS, 0.5], [3.5, E4, 0.5]],
-    [[0, D4, 1], [1, D4, 0.75], [1.75, D4, 0.25], [2, D4, 2]],
+  // „Happy Birthday“ in C: [Schlag ab Taktbeginn, MIDI-Ton, Dauer in Schlägen]; Auftakt bei Schlag −1.
+  const HB = [
+    [-1, 67, 0.75], [-0.25, 67, 0.25],
+    [0, 69, 1], [1, 67, 1], [2, 72, 1], [3, 71, 2], [5, 67, 0.75], [5.75, 67, 0.25],
+    [6, 69, 1], [7, 67, 1], [8, 74, 1], [9, 72, 2], [11, 67, 0.75], [11.75, 67, 0.25],
+    [12, 79, 1], [13, 76, 1], [14, 72, 1], [15, 71, 1], [16, 69, 1], [17, 77, 0.75], [17.75, 77, 0.25],
+    [18, 76, 1], [19, 72, 1], [20, 74, 1], [21, 72, 3],
   ];
-  // Akkorde (in D): Töne und Basston; je Takt [Schlag, Akkord]
-  const CD = { D: [[62, 66, 69], 50], A7: [[61, 64, 67, 69], 45], G: [[62, 67, 71], 43] };
-  const CH_A = [[[0, 'D']], [[0, 'D']], [[0, 'D']], [[0, 'A7']]];
-  const CH_B = [[[0, 'D']], [[0, 'A7']], [[0, 'D'], [2, 'G']], [[0, 'A7']], [[0, 'D']], [[0, 'D']], [[0, 'G'], [2, 'A7']], [[0, 'D']]];
-  const chordOf = (bar, beat) => { let c = bar[0][1]; for (const [b, n] of bar) if (beat >= b) c = n; return CD[c]; };
+  // Akkorde je Takt: [Schlag, Akkordtöne, Basston]
+  const HB_CH = [
+    [[0, [60, 64, 67], 48]], [[0, [59, 62, 67], 43]], [[0, [59, 62, 65, 67], 43]], [[0, [60, 64, 67], 48]],
+    [[0, [60, 64, 67, 70], 48]], [[0, [60, 65, 69], 41]], [[0, [60, 64, 67], 43], [2, [59, 62, 65, 67], 43]],
+    [[0, [60, 64, 67, 72], 48]],
+  ];
+  // Akkord an einer Stelle der Strophe (Schläge ab Strophenbeginn); der Auftakt davor steht auf G-Dur
+  function chordAt(beat) {
+    if (beat < 0) return [55, 59, 62, 67];
+    const bar = Math.min(Math.floor(beat / 3), HB_CH.length - 1), inBar = beat - bar * 3;
+    let cur = HB_CH[bar][0][1];
+    for (const [b, n] of HB_CH[bar]) if (inBar >= b) cur = n;
+    return cur;
+  }
   // Satz unter der Melodie: jede Stimme nimmt den nächsttieferen Akkordton (mindestens eine kleine Terz Abstand)
   function voicing(m, chord) {
     const pcs = new Set(chord.map(x => x % 12));
@@ -331,94 +336,73 @@ const Music = (() => {
       timpRoll(t, 43, B * 0.9, 0.3, 0.9);
     });
 
-    // --- Marsch „Hoch soll er leben“ (4/4, 54 Schläge von Takt 7 bis Takt 25 der 3/4-Zählung):
-    //     Teil A in C (16 Schläge), Überleitung nach D (4), Teil B in D, voll (32), Schlussakkord gehalten (2) ---
-    const M0 = at(7);
-    function march(t0, bars, chords, tr, full, hold = 0) {
+    // --- Takte 7–14: Marsch in C, ein Durchlauf, voll besetzt (mit Piccoloflöte) ---
+    function verse(bar0, tr, full) {
       // Bläsersatz: 1. Trompete Melodie, 2. Trompete und Hörner die Akkordtöne darunter, Posaune eine Oktave tiefer;
-      // im vollen Durchgang zusätzlich Hörner mit der Melodie in der Unteroktave, zweite Posaune und Piccoloflöte
-      bars.forEach((notes, i) => notes.forEach(([b, m, d], k) => {
-        const last = i === bars.length - 1 && k === notes.length - 1;
-        const [v2, v3, v4] = voicing(m, chordOf(chords[i], b)[0]).map(x => x + tr), mel = m + tr;
-        const dur = (d + (last ? hold : 0)) * B * (d >= 2 ? 0.97 : 0.86), acc = b === 0 || b === 2 ? 1.1 : 1; // Betonung auf 1 und 3
-        add(t0 + (i * 4 + b) * B, t => {
+      // voll: zusätzlich Hörner mit der Melodie in der Unteroktave, zweite Posaune und Piccoloflöte
+      for (const [b, m, d] of HB) {
+        const [v2, v3, v4] = voicing(m, chordAt(b)).map(x => x + tr), mel = m + tr;
+        const dur = d * B * (d >= 2 ? 0.97 : 0.86), acc = ((b % 3) + 3) % 3 === 0 ? 1.1 : 1; // Betonung auf der Eins
+        add(at(bar0, b), t => {
           trumpet(t, mel, dur, (full ? 1.15 : 1) * acc);
           trumpet(t, v2, dur, (full ? 0.7 : 0.6) * acc);
           horn(t, v3, dur, full ? 0.9 : 0.8);
           horn(t, v4, dur, full ? 0.8 : 0.7);
           trombone(t, v3 - 12, dur, full ? 0.7 : 0.55);
-          if (full) { horn(t, mel - 12, dur, 0.7); trombone(t, v4 - 12, dur, 0.5); flute(t, mel + 12, dur * 0.95, 0.5); }
+          if (full) { horn(t, mel - 12, dur, 0.7); trombone(t, v4 - 12, dur, 0.5); flute(t, mel + 12, dur * 0.95, 0.55); }
         });
-      }));
-      // Begleitung „hm-ta hm-ta“: Tuba und Pauke auf 1 und 3, Posaunen-Nachschläge auf 2 und 4, Marschtrommel
-      chords.forEach((bar, i) => {
-        const tb = t0 + i * 4 * B, end = i === chords.length - 1;
-        for (const beat of [0, 2]) {
-          if (end && beat === 2) continue;
-          const [, bass] = chordOf(bar, beat);
-          add(tb + beat * B, t => { tuba(t, bass + tr - 12, B * 0.85, full ? 1.1 : 1); timp(t, bass + tr, (full ? 0.9 : 0.75) * (beat ? 0.8 : 1)); snare(t, beat ? 0.3 : 0.45); });
+      }
+      // Begleitung: Tuba und Pauke auf der Eins, Nachschläge („hm-ta-ta“) von den Posaunen, Marschtrommel
+      HB_CH.forEach((ch, i) => {
+        const bass = ch[0][2] + tr;
+        add(at(bar0 + i), t => { tuba(t, bass - 12, B * 0.85, full ? 1.1 : 1); timp(t, bass, full ? 0.9 : 0.75); snare(t, 0.45); });
+        for (const beat of [1, 2]) {
+          const notes = chordAt(i * 3 + beat).slice(0, 3).map(x => x + tr - 12);
+          add(at(bar0 + i, beat), t => notes.forEach(n => trombone(t, n, B * 0.32, full ? 0.4 : 0.35)));
         }
-        for (const beat of end ? [1] : [1, 3]) {
-          const notes = chordOf(bar, beat)[0].slice(0, 3).map(x => x + tr - 12);
-          add(tb + beat * B, t => notes.forEach(n => trombone(t, n, B * 0.32, full ? 0.4 : 0.35)));
-        }
-        if (i % 2 === 1 && !end) add(tb + 3 * B, t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
+        if (ch.length > 1) add(at(bar0 + i, ch[1][0]), t => tuba(t, ch[1][2] + tr - 12, B * 0.85, 0.9));
+        if (i % 2 === 1) add(at(bar0 + i, 2), t => { snare(t, 0.3); snare(t + B / 3, 0.35); snare(t + 2 * B / 3, 0.4); });
       });
     }
-    march(M0, HSL_A, CH_A, -2, false);
-    add(M0, t => crash(t, 0.6));
-    // Überleitung nach D: B-Dur, C-Dur, A7 mit Wirbel
-    const U0 = M0 + 16 * B;
-    add(U0, t => { brassChord(t, [58, 62, 65, 70], B * 1.4, 0.7); timp(t, 46, 1); strings(t, [46, 58, 62, 65, 70], 2 * B, 0.6, { att: 0.05 }); });
-    add(U0 + 1.5 * B, t => brassChord(t, [60, 64, 67, 72], B * 0.5, 0.7));
-    add(U0 + 2 * B, t => { brassChord(t, [57, 61, 64, 67], B * 2, 0.6); strings(t, [45, 57, 61, 64, 67], 2 * B, 0.7, { swell: true, rel: 0.2 }); });
-    add(U0 + 2 * B, t => { timpRoll(t, 45, B * 2, 0.2, 0.8); snareRoll(t, B * 2, 0.1, 0.5); swell(t, B * 2); });
-    const B0 = U0 + 4 * B;
-    march(B0, HSL_B, CH_B, 0, true, 2);
-    add(B0, t => crash(t, 1));
-    add(B0 + 16 * B, t => crash(t, 0.7));
-    add(B0 + 30 * B, t => { crash(t, 0.9); strings(t, [38, 50, 57, 62, 66, 74], 4 * B, 0.7, { att: 0.05, rel: 0.6 }); });
+    verse(7, 0, true);
+    add(at(7), t => crash(t, 1));
+    add(at(11), t => crash(t, 0.7));
 
-    // --- Takte 25–28: ruhig, die Flöte spielt den Schluss der Melodie („hoch soll er le-ben, drei-mal hoch“) bis zum Grundton ---
-    const Q0 = at(25);
-    add(Q0, t => strings(t, [50, 57, 62, 66, 69], 4 * B, 0.9, { att: 0.6 }));
-    add(Q0 + 4 * B, t => strings(t, [43, 55, 59, 62, 67], 2 * B, 0.85, { att: 0.3 }));
-    add(Q0 + 6 * B, t => strings(t, [45, 55, 61, 64, 67], 2 * B, 0.85, { att: 0.3 }));
-    add(Q0 + 8 * B, t => strings(t, [38, 50, 57, 62, 66], 4 * B, 0.9, { att: 0.4, rel: 1.6 }));
-    HSL_B.slice(5).forEach((notes, i) => notes.forEach(([b, m, d], k) => {
-      const last = i === 2 && k === notes.length - 1;
-      add(Q0 + (i * 4 + b) * B, t => flute(t, m, (last ? 2.6 : d) * B * 0.95, 1.5));
-    }));
-    [62, 66, 69, 74, 78, 81].forEach((m, i) => add(Q0 + 8 * B + i * 0.11, t => harp(t, m, 0.9)));
+    // --- Takte 15–18: Flötenoutro in C, beide Phrasen bis zum Grundton („… to you“); der Lauftext läuft noch ---
+    add(at(15), t => strings(t, [48, 55, 60, 64, 67], BAR, 0.9, { att: 0.5 }));
+    add(at(16), t => strings(t, [43, 55, 59, 62, 67], BAR, 0.85, { att: 0.4 }));
+    add(at(17), t => strings(t, [43, 53, 59, 62, 65], BAR, 0.85, { att: 0.4 }));
+    add(at(18), t => strings(t, [36, 48, 55, 60, 64], BAR, 0.9, { att: 0.4, rel: 1.2 }));
+    for (const [b, m, d] of HB.slice(0, 12)) add(at(15, b), t => flute(t, m + 12, (b === 9 ? 3.2 : d) * B * 0.95, 1.5));
+    [60, 64, 67, 72, 76, 79].forEach((m, i) => add(at(18) + i * 0.11, t => harp(t, m, 0.9)));
 
-    // --- Takte 29–32: geheimnisvoll, Kamera schwenkt ---
-    add(at(29), t => strings(t, [38, 50, 53, 57], 4 * BAR, 1.6, { att: 1.2, trem: true, cut: 1500 }));
-    const DARP = [74, 69, 65, 62, 65, 69, 77, 74, 69, 65, 62, 57];
-    DARP.forEach((m, i) => add(at(29, i), t => harp(t, m, 1)));
-    add(at(29), t => timp(t, 38, 0.4));
-    add(at(31), t => timp(t, 38, 0.5));
-    add(at(32), t => swell(t, BAR, 0.8));
+    // --- Takte 19–20: direkt der Schwenk, geheimnisvoll ---
+    add(at(19), t => strings(t, [38, 50, 53, 57], 2 * BAR, 1.6, { att: 0.5, trem: true, cut: 1500 }));
+    const DARP = [74, 69, 65, 62, 65, 69];
+    DARP.forEach((m, i) => add(at(19, i), t => harp(t, m, 1)));
+    add(at(19), t => timp(t, 38, 0.5));
+    add(at(20), t => swell(t, BAR, 0.8));
 
-    // --- Takte 33–37: Raumschiff, düsteres Ostinato ---
+    // --- Takte 21–25: Raumschiff, düsteres Ostinato ---
     const OST = [[38, [50, 57, 62]], [38, [50, 57, 62, 65]], [34, [46, 53, 58, 62]], [33, [45, 52, 57, 61]]];
     OST.forEach(([root, ch], i) => {
       for (let k = 0; k < 6; k++) {
         const m = root + [0, 0, 0, 3, 2, 0][k] + 12;
-        add(at(33 + i, k * 0.5), t => strings(t, [m, m + 12], B * 0.35, 0.8, { att: 0.01, rel: 0.12, cut: 1600 }));
+        add(at(21 + i, k * 0.5), t => strings(t, [m, m + 12], B * 0.35, 0.8, { att: 0.01, rel: 0.12, cut: 1600 }));
       }
-      add(at(33 + i), t => { brassChord(t, ch, BAR - 0.1, 0.5, 0.6); timp(t, root, 0.9); });
-      add(at(33 + i, 2), t => { snare(t, 0.35); snare(t + B / 4, 0.3); snare(t + B / 2, 0.4); });
+      add(at(21 + i), t => { brassChord(t, ch, BAR - 0.1, 0.5, 0.6); timp(t, root, 0.9); });
+      add(at(21 + i, 2), t => { snare(t, 0.35); snare(t + B / 4, 0.3); snare(t + B / 2, 0.4); });
     });
     add(T.SHIP, t => engine(t, 9));
-    // Takt 37: Spannung bis zur Explosion
-    add(at(37), t => {
+    // Takt 25: Spannung bis zur Explosion
+    add(at(25), t => {
       brassChord(t, [57, 61, 64], BAR, 0.6, 0.8);
       strings(t, [45, 57, 61, 64, 69, 73], BAR, 0.7, { swell: true, rel: 0.1 });
       timpRoll(t, 45, BAR, 0.3, 1); snareRoll(t, BAR, 0.2, 0.8); swell(t, BAR, 1.2);
     });
     for (const s of SHOTS) add(s, t => laser(t));
 
-    // --- Takt 38: Explosion und Schlussakkord D-Dur ---
+    // --- Takt 26: Explosion und Schlussakkord D-Dur ---
     add(T.BOOM, t => {
       boom(t); crash(t, 1.4); timp(t, 38, 1.3);
       brassChord(t, [50, 57, 62, 66, 69, 74], 2 * BAR, 0.75, 1.1);

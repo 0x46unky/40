@@ -50,15 +50,15 @@ Client-Passwort (oder verschlüsselte Seite à la StatiCrypt) wäre die schwäch
 „Schon gesehen“ merkt sich die Seite im Browser (`localStorage`), die Antwort selbst liegt in Supabase –
 so klappt es auch auf einem anderen Gerät mit demselben Link.
 
-## Die Demo (umgesetzt, etwa 72 s, Zeitplan in `Music.T`)
+## Die Demo (umgesetzt, etwa 51 s, Zeitplan in `Music.T`)
 | Zeit | Szene | Musik |
 |---|---|---|
 | 0–9 s | Sternenhimmel, blaue Einleitungszeile | zarte Streicher, Harfe; dissonanter Aufbau |
 | 9–17 s | Gelb umrandeter Schriftzug „AGING WARS“ (zwei Zeilen) erscheint bildfüllend und schrumpft in die Tiefe | Fanfare mit Gong, Rückungen As/B-Dur |
-| 13–55 s | Lauftext in Perspektive (Episode XL) | „Hoch soll er leben“ als Marsch im Bläsersatz (Teil A in C, Teil B in D), dann Flöte |
-| 55–60 s | Kamera schwenkt nach unten, der Verstärker fliegt kreiselnd aus der Tiefe ein | geheimnisvoll, Tremolo, Harfe |
-| 59–68 s | Telecaster-Raumschiff (Retro-3D, Butterscotch Blonde) fliegt von außerhalb ins Bild und schießt | düsteres Ostinato, Laser |
-| 68–72 s | Explosion mit Druckwelle, Schiff fliegt davon | Schlussakkord D-Dur |
+| 12–34 s | Lauftext in Perspektive (Episode XL), startet mit dem Auftakt der Melodie, Tempo passt sich der Textlänge an | „Happy Birthday“ als Marsch im Bläsersatz, ein Durchlauf in C voll besetzt (12–27 s), dann Flötenoutro (27–34 s) |
+| 34–38 s | direkt danach: Kamera schwenkt nach unten, der Verstärker fliegt kreiselnd aus der Tiefe ein | geheimnisvoll, Tremolo, Harfe |
+| 38–47 s | Telecaster-Raumschiff (Retro-3D, Butterscotch Blonde) fliegt von außerhalb ins Bild und schießt | düsteres Ostinato, Laser |
+| 47–51 s | Explosion mit Druckwelle, Schiff fliegt davon | Schlussakkord D-Dur |
 
 Texte der Demo (Einleitung, Episode, Überschrift, Lauftext) stehen in der Datenbank, nicht im Repo.
 
