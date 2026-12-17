@@ -419,8 +419,17 @@ const Demo = (() => {
     [81, 740], [81, 764], [84, 776], [86, 786], [285, 786], [283, 776], [278, 764], [273, 746], [272, 734], [274, 716],
     [281, 698], [289, 680], [295, 662], [298, 644], [298, 626], [295, 614], [290, 605], [282, 600], [274, 603], [268, 612],
     [264, 624], [258, 636], [250, 646], [238, 653], [222, 657], [206, 652], [197, 640], [192, 628]]);
-  const SHIP_HEAD = [[152, -9], [160, -10], [200, -13], [214, -10], [216, 2], [206, 12], [176, 15], [160, 12], [152, 9]];
-  const GUN3 = [[246, 0, -3], [-126, 116, 3], [-126, -116, 3]]; // Bugkanone, Flügelkanonen
+  // Kopfplatte ebenfalls aus dem Foto (Sattel bei y = 185, Halsmitte x = 163.5), gleicher Maßstab wie der Korpus
+  const HK = PXK * TMK, H2M = ([x, y]) => [152 + (185 - y) * HK, (163.5 - x) * HK];
+  const SHIP_HEAD = [[143, 185], [140, 180], [137, 175], [131, 170], [127, 165], [127, 150], [130, 145], [131, 140],
+    [133, 135], [135, 130], [136, 125], [138, 120], [141, 110], [144, 100], [146, 90], [148, 85], [150, 80], [152, 70],
+    [155, 60], [159, 50], [162, 40], [165, 30], [167, 20], [171, 10], [174, 5], [182, 0], [193, 0], [201, 5], [206, 10],
+    [209, 15], [210, 20], [210, 30], [207, 35], [203, 40], [199, 50], [199, 60], [202, 70], [206, 80], [207, 90],
+    [207, 95], [206, 100], [205, 110], [203, 115], [201, 120], [199, 125], [197, 130], [194, 135], [192, 140],
+    [189, 150], [186, 160], [185, 170], [184, 185]].map(H2M);
+  // Mechaniken: sechs auf der Bassseite (Höhe im Foto, Holzkante dort)
+  const TUNERS = [[18, 168], [40, 162], [65, 154], [90, 146], [112, 141], [136, 133]];
+  const GUN3 = [[258, -8, -3], [-126, 116, 3], [-126, -116, 3]]; // Bugkanone, Flügelkanonen
   const BUTTER = [255, 206, 108], BUTTER_SIDE = [222, 158, 70], MAPLE = [255, 226, 168], BOARD = [255, 236, 186],
     GUARD = [26, 24, 28], GUNMETAL = [88, 94, 116], WING = [40, 36, 44];
   const SHIP_MODEL = (() => {
@@ -451,9 +460,15 @@ const Demo = (() => {
     box(m, -60, 150, -7.5, 7.5, -12, -9, BOARD, { bias: -4000, z0: { lines, min: 0.95 } });
     // Kopfplatte (sechs Mechaniken auf einer Seite) und Bugkanone
     prism(m, SHIP_HEAD, -8, 4, MAPLE, { bias: -500, z0: { min: 0.85 } });
-    for (let i = 0; i < 6; i++) { const x = 164 + i * 8.4, y = 12 - i * 0.4; box(m, x - 2.5, x + 2.5, y - 2.5, y + 2.5, -13, -8, CHROME, { bias: -3000 }); }
-    box(m, 212, 242, -3, 3, -6, 0, GUNMETAL, { bias: -600 });
-    box(m, 242, 247, -2, 2, -5, -1, [255, 80, 80], { z1: { emit: true }, z0: { emit: true }, bias: -600 });
+    for (const [ty, edge] of TUNERS) {
+      // Wellen auf der Kopfplatte, Flügel der Mechaniken ragen seitlich heraus
+      const [px, py] = H2M([edge + 11, ty]);
+      prism(m, ring(6, 2.2, 2.2, px, py), -14, -8, CHROME, { bias: -3000 });
+      const [bx0, by0] = H2M([edge - 24, ty + 5]), [bx1, by1] = H2M([edge - 2, ty - 5]);
+      box(m, Math.min(bx0, bx1), Math.max(bx0, bx1), Math.min(by0, by1), Math.max(by0, by1), -5, 1, [210, 210, 220], { bias: -600 });
+    }
+    box(m, 224, 254, -11, -5, -6, 0, GUNMETAL, { bias: -600 });
+    box(m, 254, 259, -10, -6, -5, -1, [255, 80, 80], { z1: { emit: true }, z0: { emit: true }, bias: -600 });
     // gepfeilte Flügel mit Laserkanonen (schwarz wie das Schlagbrett, Kanten golden)
     for (const sgn of [1, -1]) {
       prism(m, [[-165, 62 * sgn], [-112, 62 * sgn], [-190, 118 * sgn], [-208, 112 * sgn]], 0, 6, WING, { bias: 400 });
