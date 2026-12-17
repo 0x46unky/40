@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v25** | Frist auf der Antwortseite: „Bitte melde dich / meldet euch bis zum …“ statt „Bitte antworte / antwortet bis …“ | Nur Daten: Gastgeber, Ende 02:00, Kartenlink, Antwortfrist 24.01.2027 |
 | **v24** | Antwortseite: „Name (optional)“ als Feldbeschriftung (statt nur Platzhalter bei anonymen Einladungen) und unten der Hinweis „🔒 Das ist ein persönlicher Einladungslink. Alle Daten liegen in einer verschlüsselten Datenbank.“ | Nur Daten, kein Schema: Termin 06.02.2027 19:00, Ort Heimathaus Achenbach, Adresse, Info; Intro und Lauftext überarbeitet |
 | **v23** | Verstärker fliegt ohne Drehen ein: geradlinig aus der Tiefe oben rechts heran, bremst ab und bleibt an seinem Platz (leichtes Schweben wie bisher) | – |
 | **v22** | Knacken am Handy behoben: Die Musik wurde live mit Hunderten Oszillatoren erzeugt (rund 80 % eines Prozessorkerns), das schaffen Handys neben der 3D-Grafik nicht. Jetzt wird sie einmal vorab berechnet und als `audio/demo.mp3` (≈ 800 KB, mit 1,5 dB Reserve gegen Übersteuern) abgespielt. Die Datei lädt, sobald der Startdialog erscheint; ist sie beim Klick noch nicht da, zeigt der Knopf „Ton wird geladen …“. Ton wird im Klick freigeschaltet (iPhone). Lädt die Datei nicht, wird die Musik wie bisher live erzeugt. Neues Werkzeug `tools/render-music.js` | – |

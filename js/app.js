@@ -146,7 +146,7 @@
     sel.textContent = '';
     for (let i = 1; i <= invite.max_people; i++) sel.add(new Option(String(i), String(i)));
     sel.value = String(r && r.people > 0 ? r.people : invite.max_people);
-    $('rsvp-until').textContent = ev.rsvp_until ? `Bitte ${pl ? 'antwortet' : 'antworte'} bis ${dayOnly(ev.rsvp_until)}.` : '';
+    $('rsvp-until').textContent = ev.rsvp_until ? `Bitte ${pl ? 'meldet euch' : 'melde dich'} bis zum ${dayOnly(ev.rsvp_until)}.` : '';
     setStatus(r ? r.status : null);
     showSaved(r);
   }
