@@ -141,7 +141,6 @@
     $('rsvp-when').textContent = whenLine(ev);
     // Anonyme Einladung („Du“/„Ihr“): Namensfeld leer und optional, nicht mit „Du“ vorausfüllen
     $('f-name').value = r && r.name && !isAnon(r.name) ? r.name : anon() ? '' : invite.name;
-    $('f-name').placeholder = anon() ? 'optional' : '';
     $('f-message').value = r ? r.message || '' : '';
     const sel = $('f-people');
     sel.textContent = '';
