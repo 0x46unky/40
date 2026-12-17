@@ -75,6 +75,7 @@
     if (localStorage.getItem(seenStore(key))) show('rsvp');
     else {
       $('start-name').textContent = anon() ? (plural() ? 'euch' : 'dich') : invite.name;
+      Music.preload(AUDIO);
       show('start');
     }
   }
@@ -97,7 +98,15 @@
     return { intro: pick('intro'), episode: pick('episode'), crawlTitle: pick('crawl_title'), crawl: pick('crawl') };
   }
 
-  function play() {
+  // Musik liegt als vorab berechnete Datei vor; sie wird geladen, sobald der Startdialog erscheint
+  const AUDIO = 'audio/demo.mp3?v=22';
+  async function play(e) {
+    Music.unlock();                    // im Klick: Ton freischalten (iPhone)
+    Music.preload(AUDIO);
+    const btn = e && e.currentTarget, label = btn ? btn.textContent : '';
+    if (!Music.isReady() && btn) { btn.disabled = true; btn.textContent = 'Ton wird geladen …'; }
+    await Music.ready(8000);           // lädt sie nicht, wird die Musik live erzeugt
+    if (btn) { btn.disabled = false; btn.textContent = label; }
     show('stage');
     Demo.start($('screen'), demoData(), endDemo);
   }

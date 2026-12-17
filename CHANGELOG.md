@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v22** | Knacken am Handy behoben: Die Musik wurde live mit Hunderten Oszillatoren erzeugt (rund 80 % eines Prozessorkerns), das schaffen Handys neben der 3D-Grafik nicht. Jetzt wird sie einmal vorab berechnet und als `audio/demo.mp3` (≈ 800 KB, mit 1,5 dB Reserve gegen Übersteuern) abgespielt. Die Datei lädt, sobald der Startdialog erscheint; ist sie beim Klick noch nicht da, zeigt der Knopf „Ton wird geladen …“. Ton wird im Klick freigeschaltet (iPhone). Lädt die Datei nicht, wird die Musik wie bisher live erzeugt. Neues Werkzeug `tools/render-music.js` | – |
 | **v21** | Zurück zu „Happy Birthday“ und Video gekürzt auf etwa 51 s (vorher 72 s): nur ein Durchlauf des Marsches (in C, voll besetzt mit Piccoloflöte), danach das Flötenoutro in C. Der Lauftext startet genau mit dem Auftakt der Melodie, läuft schneller (Tempo passt sich der Textlänge an, damit der ganze Text durchläuft) und reicht bis zum Ende des Flötenoutros. Direkt danach schwenkt die Kamera zum Verstärker; Raumschiff, Schüsse und Explosion folgen wie bisher, nur früher. Startdialog: „etwa 50 Sekunden“ | – |
 | **v20** | Marsch jetzt „Hoch soll er leben“ statt „Happy Birthday“: Melodie nach einem gemeinfreien Marsch aus einer Handschrift von 1792 (in der Abschrift als „hoch soll er leben!“ vermerkt), im 4/4-Takt mit „hm-ta“-Begleitung. Teil A in C, Überleitung mit Wirbel, Teil B in D voll mit Piccoloflöte bis zum Schlussakkord; im ruhigen Teil spielt die Flöte den Schluss der Melodie bis zum Grundton. Zeitplan der Bilder unverändert | – |
 | **v19** | Hals der Telecaster aus dem Foto vermessen, im selben Maßstab wie Korpus und Kopfplatte: richtige Länge (vorher etwa ein Viertel zu lang), verjüngt vom Korpus zum Sattel, 21 Bünde an den gemessenen Stellen (zum Korpus hin enger), Punkte bei 3, 5, 7, 9, 12 (doppelt), 15, 17, 19, 21, heller Sattel; Saiten laufen vom Steg auseinander zum Sattel zusammen. Kopfplatte und Bugkanone sitzen jetzt am neuen Sattel | – |
@@ -28,6 +29,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 ## Neue Version veröffentlichen
 1. `v1` im Fuß von `index.html` und alle `?v=` auf die neue Nummer setzen.
-2. Diese Tabelle ergänzen. Braucht die Version Änderungen an der Datenbank: an `supabase/schema.sql` anhängen
+2. Musik geändert? `node tools/render-music.js` ausführen und in `js/app.js` die Version in `AUDIO` erhöhen.
+3. Diese Tabelle ergänzen. Braucht die Version Änderungen an der Datenbank: an `supabase/schema.sql` anhängen
    bzw. ändern und **zuerst in Supabase ausführen**.
-3. Committen, Git-Tag setzen (`git tag -a vN -m vN`) und hochladen (`git push --follow-tags`).
+4. Committen, Git-Tag setzen (`git tag -a vN -m vN`) und hochladen (`git push --follow-tags`).

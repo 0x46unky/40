@@ -1,3 +1,4 @@
 # Echte Gästedaten und Schlüssel nie ins Repository
 supabase/setup.sql
 *.local.*
+audio/demo.wav

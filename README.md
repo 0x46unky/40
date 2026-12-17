@@ -39,7 +39,15 @@ In diesem Ordner `python -m http.server 8000` und öffnen:
 | `admin.html`, `js/admin.js` | Gastgeber-Übersicht: Antworten, Summen, Links kopieren |
 | `js/demo.js` | Demo: Sterne, Schriftzug AGING WARS, Lauftext, Verstärker, Gitarren-Raumschiff, Explosion |
 | `js/music.js` | Soundtrack (WebAudio) und Zeitplan der Demo (`Music.T`) |
+| `audio/demo.mp3` | Soundtrack vorab berechnet (wird abgespielt; live erzeugt nur, falls die Datei nicht lädt) |
+| `tools/render-music.js` | erzeugt `audio/demo.mp3` aus `js/music.js` |
 | `supabase/schema.sql` | Tabellen, Funktionen, Rechte |
 | `supabase/setup.example.sql` | Vorlage für Eckdaten und Gäste |
+
+## Musik ändern
+Die Musik wird in `js/music.js` komponiert, abgespielt wird aber die vorab berechnete Datei `audio/demo.mp3`
+(Live-Erzeugung mit Hunderten Oszillatoren überfordert Handys neben der 3D-Grafik und knackt).
+Nach jeder Änderung an der Musik: `node tools/render-music.js` (braucht Playwright mit Chromium und ffmpeg),
+dann in `js/app.js` die Versionsnummer in `AUDIO` erhöhen.
 
 Plan und nächste Schritte: [PLAN.md](PLAN.md). Versionen: [CHANGELOG.md](CHANGELOG.md).

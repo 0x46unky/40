@@ -2,6 +2,9 @@
 // Eigene Komposition: zarte Streicher → dissonanter Aufbau und Fanfare mit Rückungen → „Happy Birthday“ (gemeinfrei) als Marsch im Bläsersatz
 // (ein Durchlauf in C) → Flötenoutro → kurzer geheimnisvoller Übergang → düsteres Ostinato beim Raumschiff → Explosion und Schlussakkord.
 // 100 BPM im 3/4-Takt: ein Takt = 1,8 s. Music.T enthält die Zeitpunkte, an denen sich die Bilder ausrichten.
+// Abgespielt wird normalerweise eine vorab daraus berechnete Datei (audio/demo.mp3, erzeugt mit tools/render-music.js):
+// Live-Synthese mit Hunderten Oszillatoren überfordert Handys neben der 3D-Grafik (Aussetzer, Knacken).
+// Lädt die Datei nicht, wird die Musik wie früher live erzeugt.
 const Music = (() => {
   'use strict';
   const BPM = 100, B = 60 / BPM, BAR = 3 * B, MASTER = 0.5;
@@ -22,10 +25,14 @@ const Music = (() => {
     END: at(28) + 0.4,         // Ende (50,8 s)
   };
 
-  let ac = null, master, wetIn, dest, noise, t0 = 0, events = [], idx = 0, timer = 0;
+  let ac = null, built = null, master, wetIn, dest, noise, t0 = 0, events = [], idx = 0, timer = 0;
+  // vorab berechnete Musik
+  let file = null, loading = null, src = null, fileGain = null, playing = false;
 
-  function build() {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
+  const newContext = () => new (window.AudioContext || window.webkitAudioContext)();
+  /** Synthese-Kette im Kontext ctx (oder einem neuen) aufbauen */
+  function build(ctx) {
+    ac = ctx || ac || newContext(); built = ac;
     const comp = ac.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.25;
     master = ac.createGain(); master.gain.value = MASTER;
@@ -424,31 +431,81 @@ const Music = (() => {
     }
   }
 
+  /** Datei laden und dekodieren (ohne Benutzeraktion möglich: dekodiert wird in einem Offline-Kontext) */
+  function preload(url) {
+    if (loading) return loading;
+    const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    loading = fetch(url).then(r => { if (!r.ok) throw new Error('http_' + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, err) => new Off(2, 1, 44100).decodeAudioData(ab, ok, err)))
+      .then(b => { file = b; return true; })
+      .catch(() => false);
+    return loading;
+  }
+
   return {
     T,
     DURATION: T.END,
-    /** Startet die Musik (nur nach einem Klick möglich); gibt die AudioContext-Zeit von Demo-Sekunde 0 zurück. */
+    preload,
+    /** true, sobald die Datei bereit ist; false nach Fehler oder Zeitüberschreitung (dann Live-Synthese) */
+    ready(ms = 6000) {
+      if (file) return Promise.resolve(true);
+      if (!loading) return Promise.resolve(false);
+      return Promise.race([loading, new Promise(r => setTimeout(() => r(false), ms))]);
+    },
+    isReady: () => !!file,
+    /** Im Klick-Handler aufrufen: Audio freischalten, bevor auf das Laden gewartet wird (iPhone verlangt das) */
+    unlock() {
+      try {
+        if (!ac) ac = newContext();
+        if (ac.state === 'suspended') ac.resume();
+        const b = ac.createBuffer(1, 1, ac.sampleRate), s = ac.createBufferSource();
+        s.buffer = b; s.connect(ac.destination); s.start(0);
+      } catch (_) { /* kein WebAudio */ }
+    },
+    /** Startet die Musik (nach einem Klick); gibt die AudioContext-Zeit von Demo-Sekunde 0 zurück. */
     start() {
-      if (!ac) build();
+      if (!ac) ac = newContext();
       if (ac.state === 'suspended') ac.resume();
+      clearInterval(timer);
+      playing = true;
+      if (file) {
+        fileGain = ac.createGain(); fileGain.connect(ac.destination);
+        src = ac.createBufferSource(); src.buffer = file; src.connect(fileGain);
+        t0 = ac.currentTime + 0.15;
+        src.start(t0);
+        return t0;
+      }
+      if (built !== ac) build(ac);
       master.gain.cancelScheduledValues(ac.currentTime);
       master.gain.setValueAtTime(MASTER, ac.currentTime);
       events = score(); idx = 0;
       t0 = ac.currentTime + 0.2;
-      clearInterval(timer); timer = setInterval(pump, 30); pump();
+      timer = setInterval(pump, 30); pump();
       return t0;
     },
     now() { return ac ? ac.currentTime : 0; },
     running() { return !!ac && ac.state === 'running'; },
     stop() {
       clearInterval(timer);
-      if (!ac) return;
+      // nur laufende Musik beenden: ein im Klick freigeschalteter Kontext bleibt für den Start erhalten
+      if (!ac || !playing) return;
+      playing = false;
       const n = ac.currentTime;
-      master.gain.cancelScheduledValues(n);
-      master.gain.setValueAtTime(master.gain.value, n);
-      master.gain.linearRampToValueAtTime(0, n + 0.25);
+      for (const g of [fileGain, built === ac ? master : null]) if (g) {
+        g.gain.cancelScheduledValues(n);
+        g.gain.setValueAtTime(g.gain.value, n);
+        g.gain.linearRampToValueAtTime(0, n + 0.25);
+      }
       // neuer Kontext beim nächsten Start: geplante Töne verstummen sicher
-      const old = ac; ac = null; setTimeout(() => old.close(), 400);
+      const old = ac; ac = null; built = null; src = null; fileGain = null;
+      setTimeout(() => old.close(), 400);
+    },
+    /** Ganze Musik offline berechnen (für tools/render-music.js); liefert einen AudioBuffer */
+    renderOffline(sr = 44100) {
+      const off = new OfflineAudioContext(2, Math.ceil(sr * (T.END + 0.6)), sr);
+      build(off);
+      events = score(); idx = 0; t0 = 0; pump();
+      return off.startRendering().finally(() => { ac = null; built = null; });
     },
   };
 })();
