@@ -56,7 +56,7 @@ so klappt es auch auf einem anderen Gerät mit demselben Link.
 | 0–9 s | Sternenhimmel, blaue Einleitungszeile | zarte Streicher, Harfe; dissonanter Aufbau |
 | 9–17 s | Gelb umrandeter Schriftzug „AGING WARS“ (zwei Zeilen) erscheint bildfüllend und schrumpft in die Tiefe | Fanfare mit Gong, Rückungen As/B-Dur |
 | 12–34 s | Lauftext in Perspektive (Episode XL), startet mit dem Auftakt der Melodie, Tempo passt sich der Textlänge an | „Happy Birthday“ als Marsch im Bläsersatz, ein Durchlauf in C voll besetzt (12–27 s), dann Flötenoutro (27–34 s) |
-| 34–38 s | direkt danach: Kamera schwenkt nach unten, der Verstärker fliegt kreiselnd aus der Tiefe ein | geheimnisvoll, Tremolo, Harfe |
+| 34–38 s | direkt danach: Kamera schwenkt nach unten, der Verstärker fliegt aus der Tiefe ein | geheimnisvoll, Tremolo, Harfe |
 | 38–47 s | Telecaster-Raumschiff (Retro-3D, Butterscotch Blonde) fliegt von außerhalb ins Bild und schießt | düsteres Ostinato, Laser |
 | 47–51 s | Explosion mit Druckwelle, Schiff fliegt davon | Schlussakkord D-Dur |
 

@@ -375,14 +375,14 @@ const Demo = (() => {
     return m;
   })();
   const AMP = { x: W * 0.68, y: H * 0.62, s: 0.9 };
-  // Einflug: aus der Tiefe oben rechts, kreiselnd, bremst ab und bleibt an seinem Platz (bis Ende des Kameraschwenks)
+  // Einflug: aus der Tiefe oben rechts geradlinig heran, ohne zu drehen; bremst ab und bleibt an seinem Platz
   const AMP_IN = [T.PAN[0] + 0.8, T.PAN[1] + 0.6];
   function ampPos(t) {
     const k = clamp((t - AMP_IN[0]) / (AMP_IN[1] - AMP_IN[0]));
     const q = 1 - Math.pow(1 - k, 3);   // schnell herein, sanft abbremsen
     const hover = { x: Math.sin(t * 0.5) * 6, y: Math.sin(t * 0.8) * 5 };
     return { x: lerp(W * 0.93, AMP.x, q) + hover.x * q, y: lerp(H * 0.12, AMP.y, q) + hover.y * q,
-      s: AMP.s * lerp(0.03, 1, Math.pow(q, 1.6)), spin: (1 - q) * 7, tilt: (1 - q) * 1.4, k };
+      s: AMP.s * lerp(0.03, 1, Math.pow(q, 1.6)), k };
   }
   function amp(t) {
     if (t < AMP_IN[0] || t >= T.BOOM) return;
@@ -393,7 +393,7 @@ const Demo = (() => {
     g.fillStyle = halo; g.fillRect(p.x - 340 * hs, p.y - 340 * hs, 680 * hs, 680 * hs);
     // Kontrolllampe blinkt
     for (const f of AMP_MODEL) if (f.lamp) f.col = Math.sin(t * 5) > -0.3 ? [255, 70, 70] : [90, 16, 16];
-    const M = mMul(place(p.x, p.y, p.s), mMul(mRX(0.22 + p.tilt), mMul(mRY(0.5 + Math.sin(t * 0.45) * 0.22 + p.spin), mRZ(p.tilt * 0.5))));
+    const M = mMul(place(p.x, p.y, p.s), mMul(mRX(0.22), mRY(0.5 + Math.sin(t * 0.45) * 0.22)));
     render(AMP_MODEL, M, { edgeCol: [110, 220, 255], edgeK: 0.35 });
   }
 
