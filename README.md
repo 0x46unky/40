@@ -22,6 +22,24 @@ Auch die Texte der Demo (Ort, Datum) stehen in der Datenbank (`b40_event`: `intr
    Der Link ist ein Generalschlüssel (alle Antworten und Gast-Links), nicht weitergeben. Neuer Schlüssel, falls er
    doch in falsche Hände gerät: `update public.b40_event set admin_key = default where id = 1;`
 
+## Gäste ändern
+Im Supabase-Dashboard unter „SQL Editor“; der Link eines Gasts bleibt dabei gleich. Weitere Befehle stehen in
+`supabase/setup.example.sql`.
+```sql
+-- Gast G3 als Paar/Familie: bis 2 Personen, Anrede „ihr/euch“, Auswahl der Personenzahl
+update public.b40_guests set name = 'Ihr', max_people = 2 where nr = 3;
+-- zurück auf Einzeleinladung
+update public.b40_guests set name = 'Du', max_people = 1 where nr = 3;
+-- neuen Gast anlegen (nächste Nummer, gibt den Link zurück): einzeln bzw. als Paar
+select public.b40_add_guest();
+select public.b40_add_guest('Ihr', 2);
+-- Link sperren bzw. wieder freigeben
+update public.b40_guests set active = false where nr = 3;
+update public.b40_guests set active = true where nr = 3;
+```
+`max_people` entscheidet über Einzahl oder Mehrzahl; `name = 'Ihr'` passt die Anrede im Startdialog an
+(„Post für euch“) und gehört deshalb dazu.
+
 ## Lokal starten
 In diesem Ordner `python -m http.server 8000` und öffnen:
 - http://localhost:8000/?mock#k=test – Testdaten ohne Server (Gast mit 2 Personen; `#k=solo` für 1 Person, `#k=anonym` für einen anonymen Gast „Du“)
