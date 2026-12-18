@@ -113,24 +113,31 @@
 
   // Musik liegt als vorab berechnete Datei vor; sie wird geladen, sobald der Startdialog erscheint
   const AUDIO = 'audio/demo.mp3?v=31';
-  // Handy: im Klick Vollbild anfordern und quer sperren (geht unter Android; iPhone kann beides nicht,
-  // dort dreht das CSS das Video quer, solange das Handy hochkant gehalten wird)
-  function goLandscape() {
-    if (!PHONE) return;
+  // Vollbild ist immer quer. Handy: ganze Seite ins Vollbild und quer sperren (Android);
+  // das iPhone kann beides nicht, dort füllt das CSS (Klasse full) den Schirm und dreht das Video
+  // quer, solange das Handy hochkant gehalten wird. PC: nur die Bühne ins Vollbild.
+  const isFull = () => PHONE ? document.documentElement.classList.contains('full') : !!document.fullscreenElement;
+  function fullLabel() { $('btn-full').textContent = isFull() ? '✕ Vollbild beenden' : '⛶ Vollbild'; }
+  function enterFull() {
+    if (!PHONE) { $('stage').requestFullscreen?.().catch(() => {}); return; }
+    document.documentElement.classList.add('full');
     const el = document.documentElement;
     if (!document.fullscreenElement && el.requestFullscreen) {
       el.requestFullscreen({ navigationUI: 'hide' })
         .then(() => screen.orientation?.lock?.('landscape'))
         .catch(() => {});
     }
+    fullLabel();
   }
-  function leaveLandscape() {
+  function leaveFull() {
+    document.documentElement.classList.remove('full');
     try { screen.orientation?.unlock?.(); } catch (_) { /* nicht unterstützt */ }
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    fullLabel();
   }
+  const toggleFull = () => (isFull() ? leaveFull() : enterFull());
 
   async function play(e) {
-    goLandscape();                     // muss direkt im Klick passieren, vor dem Warten auf den Ton
     Music.unlock();                    // im Klick: Ton freischalten (iPhone)
     Music.preload(AUDIO);
     const btn = e && e.currentTarget, label = btn ? btn.textContent : '';
@@ -143,7 +150,7 @@
   function endDemo() {
     Demo.stop();
     localStorage.setItem(seenStore(key), '1');
-    leaveLandscape();
+    leaveFull();
     show('rsvp');
   }
 
@@ -274,15 +281,12 @@
   $('btn-skip-start').addEventListener('click', endDemo);
   $('btn-skip').addEventListener('click', endDemo);
   $('btn-replay').addEventListener('click', play);
-  function toggleFull() {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else $('stage').requestFullscreen?.().catch(() => {});
-  }
-  // Vollbild-Knopf nur, wo der Browser Vollbild kann (iPhone nicht)
-  $('btn-full').hidden = !document.fullscreenEnabled;
+  // Vollbild-Knopf: am Handy immer (notfalls per CSS), am PC nur, wo der Browser Vollbild kann
+  $('btn-full').hidden = !PHONE && !document.fullscreenEnabled;
   $('btn-full').addEventListener('click', toggleFull);
   document.addEventListener('fullscreenchange', () => {
-    $('btn-full').textContent = document.fullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild';
+    // Am Handy per Zurück-Geste verlassen: auch die CSS-Vollbildansicht beenden
+    if (PHONE && !document.fullscreenElement) leaveFull(); else fullLabel();
   });
   $('stage').addEventListener('dblclick', toggleFull);
   document.addEventListener('keydown', e => {

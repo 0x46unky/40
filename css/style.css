@@ -88,12 +88,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .skip-btn:hover { color: var(--text); }
 .full-btn { right: auto; left: .6rem; }
 
-/* ---------- Handy: Video quer im Vollbild ---------- */
-.phone.playing, .phone.playing body { overflow: hidden; }
-.phone.playing .stage { position: fixed; top: 0; left: 0; z-index: 50; width: 100vw; height: 100vh; height: 100dvh;
+/* ---------- Handy: Vollbild (Knopf) immer quer ---------- */
+.phone.playing.full, .phone.playing.full body { overflow: hidden; }
+.phone.playing.full .stage { position: fixed; top: 0; left: 0; z-index: 50; width: 100vw; height: 100vh; height: 100dvh;
   aspect-ratio: auto; border: 0; background: #000; }
-/* Hochkant gehalten: Video um 90° drehen, damit es quer den ganzen Schirm füllt (Klasse landscape setzt app.js) */
-.phone.playing:not(.landscape) .stage { left: 100vw; width: 100vh; width: 100dvh; height: 100vw;
+/* Hochkant gehalten: Vollbild-Video um 90° drehen, damit es quer den ganzen Schirm füllt (Klasse landscape setzt app.js) */
+.phone.playing.full:not(.landscape) .stage { left: 100vw; width: 100vh; width: 100dvh; height: 100vw;
   transform-origin: top left; transform: rotate(90deg); }
 
 /* ---------- Infos ---------- */

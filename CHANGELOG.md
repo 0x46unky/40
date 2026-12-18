@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v38** | Handy: Video startet normal in der Seite statt automatisch quer im Vollbild. Erst der Knopf „⛶ Vollbild“ (am Handy immer da) schaltet ins Vollbild, und das ist immer quer: Android sperrt aufs Querformat, iPhone dreht das Video per CSS, solange das Handy hochkant ist | – |
 | **v37** | Kein Hinweis „Handy hochkant halten“ mehr; Knopf „⛶ Vollbild“ unten links im Video (wo der Browser Vollbild kann) | – |
 | **v36** | Start: eigener, hervorgehobener Hinweis „🔊 Bitte Ton einschalten!“ über dem Abspielknopf | – |
 | **v35** | Dank bei Zusage: „Stark, … – ich freue mich auf dich / euch!“ statt „Super, …“ | Nur Daten: Komma vor „und die Garde 40“ im Lauftext entfernt |
