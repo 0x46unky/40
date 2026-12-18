@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v40** | Antwortseite: „Bitte melde dich / meldet euch bis zum …“ verschwindet, sobald eine Zu- oder Absage gespeichert ist; bei „Weiß noch nicht“ bleibt der Hinweis stehen. Startseite ohne den Satz „Eine kleine Einladung als Weltraum-Demo, etwa 50 Sekunden.“ | – |
 | **v39** | Knöpfe „Vollbild“ und „Überspringen“ blenden sich im Video nach 3 s aus; Tippen (am PC Mausbewegung) blendet sie für weitere 3 s ein. Ein Tippen auf den ausgeblendeten Knopf löst ihn nicht aus | – |
 | **v38** | Handy: Video startet normal in der Seite statt automatisch quer im Vollbild. Erst der Knopf „⛶ Vollbild“ (am Handy immer da) schaltet ins Vollbild, und das ist immer quer: Android sperrt aufs Querformat, iPhone dreht das Video per CSS, solange das Handy hochkant ist | – |
 | **v37** | Kein Hinweis „Handy hochkant halten“ mehr; Knopf „⛶ Vollbild“ unten links im Video (wo der Browser Vollbild kann) | – |

@@ -216,6 +216,8 @@
     const n = $('f-name').value.trim() || (anon() ? '' : invite.name);
     el.textContent = r ? THANKS[r.status](isAnon(n) ? '' : n, plural()) : '';
     $('btn-send').textContent = r ? 'Antwort ändern' : 'Antwort senden';
+    // Frist nur zeigen, solange keine Zu- oder Absage gespeichert ist („Weiß noch nicht“ behält sie)
+    $('rsvp-until').hidden = !!r && r.status !== 'maybe';
   }
 
   async function send(e) {

@@ -36,7 +36,12 @@ select public.b40_add_guest('Ihr', 2);
 -- Link sperren bzw. wieder freigeben
 update public.b40_guests set active = false where nr = 3;
 update public.b40_guests set active = true where nr = 3;
+-- Gast zurücksetzen: Antwort löschen und Aufrufe vergessen (wie frisch verschickt)
+delete from public.b40_rsvp where guest_id = (select id from public.b40_guests where nr = 3);
+update public.b40_guests set opened_at = null, seen_at = null where nr = 3;
 ```
+Beim Zurücksetzen bleibt der Link gleich. Auf einem Gerät, das die Einladung schon abgespielt hat, merkt
+sich der Browser das weiterhin (localStorage) und springt direkt zur Antwortseite.
 `max_people` entscheidet über Einzahl oder Mehrzahl; `name = 'Ihr'` passt die Anrede im Startdialog an
 („Post für euch“) und gehört deshalb dazu.
 
