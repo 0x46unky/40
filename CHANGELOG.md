@@ -4,6 +4,7 @@ Kennung jeder Version: **vN**. Sie steht unten auf der Seite und als Git-Tag (`v
 
 | Version | Neu | Datenbank |
 |---|---|---|
+| **v39** | Knöpfe „Vollbild“ und „Überspringen“ blenden sich im Video nach 3 s aus; Tippen (am PC Mausbewegung) blendet sie für weitere 3 s ein. Ein Tippen auf den ausgeblendeten Knopf löst ihn nicht aus | – |
 | **v38** | Handy: Video startet normal in der Seite statt automatisch quer im Vollbild. Erst der Knopf „⛶ Vollbild“ (am Handy immer da) schaltet ins Vollbild, und das ist immer quer: Android sperrt aufs Querformat, iPhone dreht das Video per CSS, solange das Handy hochkant ist | – |
 | **v37** | Kein Hinweis „Handy hochkant halten“ mehr; Knopf „⛶ Vollbild“ unten links im Video (wo der Browser Vollbild kann) | – |
 | **v36** | Start: eigener, hervorgehobener Hinweis „🔊 Bitte Ton einschalten!“ über dem Abspielknopf | – |

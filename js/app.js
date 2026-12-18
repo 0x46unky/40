@@ -137,6 +137,14 @@
   }
   const toggleFull = () => (isFull() ? leaveFull() : enterFull());
 
+  // Knöpfe im Video nach 3 s ausblenden; Tippen oder Mausbewegung blendet sie wieder ein
+  let idleTimer = 0;
+  function wake() {
+    $('stage').classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => $('stage').classList.add('idle'), 3000);
+  }
+
   async function play(e) {
     Music.unlock();                    // im Klick: Ton freischalten (iPhone)
     Music.preload(AUDIO);
@@ -145,11 +153,13 @@
     await Music.ready(8000);           // lädt sie nicht, wird die Musik live erzeugt
     if (btn) { btn.disabled = false; btn.textContent = label; }
     show('stage');
+    wake();
     Demo.start($('screen'), demoData(), endDemo);
   }
   function endDemo() {
     Demo.stop();
     localStorage.setItem(seenStore(key), '1');
+    clearTimeout(idleTimer);
     leaveFull();
     show('rsvp');
   }
@@ -289,6 +299,8 @@
     if (PHONE && !document.fullscreenElement) leaveFull(); else fullLabel();
   });
   $('stage').addEventListener('dblclick', toggleFull);
+  $('stage').addEventListener('pointerdown', wake);
+  $('stage').addEventListener('pointermove', wake);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('stage').hidden) endDemo();
   });
