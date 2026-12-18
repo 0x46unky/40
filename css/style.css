@@ -86,22 +86,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--t
 .skip-btn { position: absolute; right: .6rem; bottom: .6rem; background: rgba(21, 13, 38, .75); color: var(--muted);
   padding: .3rem .7rem; font-size: .85rem; }
 .skip-btn:hover { color: var(--text); }
+.full-btn { right: auto; left: .6rem; }
 
-/* ---------- Handy: Seite hochkant, Video quer im Vollbild ---------- */
-.turn { display: none; }
+/* ---------- Handy: Video quer im Vollbild ---------- */
 .phone.playing, .phone.playing body { overflow: hidden; }
 .phone.playing .stage { position: fixed; top: 0; left: 0; z-index: 50; width: 100vw; height: 100vh; height: 100dvh;
   aspect-ratio: auto; border: 0; background: #000; }
 /* Hochkant gehalten: Video um 90° drehen, damit es quer den ganzen Schirm füllt (Klasse landscape setzt app.js) */
 .phone.playing:not(.landscape) .stage { left: 100vw; width: 100vh; width: 100dvh; height: 100vw;
   transform-origin: top left; transform: rotate(90deg); }
-/* Quer gehalten außerhalb des Videos: Hinweis zum Zurückdrehen */
-.phone.landscape:not(.playing) .turn { display: flex; position: fixed; inset: 0; z-index: 60; flex-direction: column;
-  align-items: center; justify-content: center; gap: .3rem; padding: 2rem; text-align: center;
-  background: var(--bg); color: var(--text); font-size: 1.1rem; }
-.phone.landscape:not(.playing) body { overflow: hidden; }
-.turn p { margin: 0; }
-.turn-icon { font-size: 3rem; transform: rotate(90deg); }
 
 /* ---------- Infos ---------- */
 .dialog { width: min(92vw, 30rem); background: var(--panel); color: var(--text); border: 1px solid var(--border);

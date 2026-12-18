@@ -274,10 +274,17 @@
   $('btn-skip-start').addEventListener('click', endDemo);
   $('btn-skip').addEventListener('click', endDemo);
   $('btn-replay').addEventListener('click', play);
-  $('stage').addEventListener('dblclick', () => {
+  function toggleFull() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else $('stage').requestFullscreen?.().catch(() => {});
+  }
+  // Vollbild-Knopf nur, wo der Browser Vollbild kann (iPhone nicht)
+  $('btn-full').hidden = !document.fullscreenEnabled;
+  $('btn-full').addEventListener('click', toggleFull);
+  document.addEventListener('fullscreenchange', () => {
+    $('btn-full').textContent = document.fullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild';
   });
+  $('stage').addEventListener('dblclick', toggleFull);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('stage').hidden) endDemo();
   });
